@@ -1,5 +1,5 @@
 from qiskit import QuantumCircuit
-from qla.block_encoding import BlockEncoding
+import qla
 from qiskit_aer import UnitarySimulator
 from qiskit import transpile
 import numpy as np
@@ -12,13 +12,9 @@ gamma= -0.5 # Super-diagonal entry
 be_factor = 1.6 # Block encoding factor
 arr = np.array([gamma, alpha, beta])  # Ensure arr is a numpy array
 
-be = BlockEncoding()
-res = be.banded_circulant(m, arr, is_tridiag=True, alpha=be_factor)
+circ = qla.block_encoding.banded_circulant(m, arr, is_tridiag=True, alpha=be_factor)
+ancillas = 3
 
-circ = res.circuit
-blck_fac = res.alpha
-ancillas = res.num_ancillas
-error = res.error
 
 qc = QuantumCircuit(m+ancillas,name="tridiagBE")
 # Add swap gates to reverse the order of qubits
@@ -42,9 +38,7 @@ result = simulator.run(transpiled_qc).result()
 unitary = result.get_unitary(transpiled_qc)
 unitary_matrix = np.asarray(unitary)[:2**m, :2**m]
 
-print("Block-Encoding Factor:", blck_fac)
 print("Number of Ancilla Qubits:", ancillas)
-print("Approximation Error:", error)
 print("Extracted unitary matrix:")
 print(unitary_matrix.real.round(6))
 print()

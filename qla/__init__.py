@@ -10,7 +10,9 @@ Public API:
 
 # Expose core classes/functions at package level
 from .lcu import lcu
+from .block_encoding import banded_circulant
 
 __all__ = [
     "lcu",
+    "banded_circulant",
 ]
