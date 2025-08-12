@@ -32,7 +32,7 @@ def _OA_circuit(n: int, m: int, arr: list[float], is_tridiag: bool) -> QuantumCi
     m : int
         Number of operator register qubits.
     arr : list[float]
-        Coefficients [gamma, alpha, beta] for diagonals.
+        Coefficients [beta, alpha, gamma] for diagonals.
     is_tridiag : bool
         Whether the matrix is tridiagonal.
 
@@ -42,8 +42,8 @@ def _OA_circuit(n: int, m: int, arr: list[float], is_tridiag: bool) -> QuantumCi
         OA subcircuit.
     """
     theta0 = 2 * np.arccos(arr[1] - 1)
-    theta1 = 2 * np.arccos(arr[2])
-    theta2 = 2 * np.arccos(arr[0])
+    theta1 = 2 * np.arccos(arr[0])
+    theta2 = 2 * np.arccos(arr[2])
 
     OA = QuantumCircuit(n + m + 1, name="OA")
     OA.append(qulib.RYGate(theta0).control(2, ctrl_state="00"), [2, 1, 0])
@@ -101,7 +101,7 @@ def _Rshift(m: int) -> QuantumCircuit:
     Rshift.x(m - 1)
     return Rshift
 
-def _Oc_circuit(n: int, m: int) -> QuantumCircuit:
+def _OC_circuit(n: int, m: int) -> QuantumCircuit:
     """
     Construct the OC (Oracle C) circuit.
 
@@ -123,6 +123,7 @@ def _Oc_circuit(n: int, m: int) -> QuantumCircuit:
     Oc.append(_Lshift(m).to_gate().control(1),
                 [1] + list(range(n, n + m)))
 
+    # Right Shift
     Oc.append(_Rshift(m).to_gate().control(1),
                 [0] + list(range(n, n + m)))
 

@@ -8,6 +8,9 @@ def _validate_unitaries(unitaries: list[UnitaryGate]):
     if not isinstance(unitaries, (list)):
         raise TypeError("`unitaries` must be a list.")
 
+    if not np.issubdtype(unitaries.dtype, np.number):
+        raise ValueError("arr must be a numeric NumPy array.")
+    
     for idx, U in enumerate(unitaries):
         if not isinstance(U, (QuantumCircuit)):
             raise TypeError(
@@ -41,6 +44,9 @@ def _normalize_coefficients(coefficients: np.ndarray) -> np.ndarray:
     if not isinstance(coefficients, np.ndarray):
         raise TypeError("`coefficients` must be a numpy array.")
 
+    if not np.issubdtype(coefficients.dtype, np.number):
+        raise ValueError("arr must be a numeric NumPy array.")
+    
     # Shape check
     if coefficients.ndim != 1:
         raise ValueError("`coefficients` must be a 1D numpy array.")
