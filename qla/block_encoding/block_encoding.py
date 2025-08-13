@@ -4,27 +4,10 @@ block_encoding.py
 This module provides a class for constructing block encodings of matrices.
 """
 
-from dataclasses import dataclass
 from qiskit import QuantumCircuit
 from .utils import _diffusion, _OA_circuit, _OC_circuit
 import numpy as np
 
-@dataclass(frozen = True)
-class BlockEncodingResult:
-    """
-    A dataclass to hold the result of a block encoding operation.
-
-    Attributes:
-        circuit (QuantumCircuit): The quantum circuit representing the block encoding.
-        alpha (float): The block encoding factor (scaling factor).
-        ancillas (int): The number of ancilla qubits used in the block encoding.
-        error (float): The error associated with the block encoding.
-    """
-    circuit: QuantumCircuit
-    alpha: float
-    ancillas: int
-    error: float
-    
 class BlockEncoding:
     """
     Class for constructing block encodings of matrices.
@@ -34,6 +17,11 @@ class BlockEncoding:
         alpha (float): The scaling factor for the block encoding.
         ancillas (int): The number of ancilla qubits used in the block encoding.
         error (float): The error associated with the block encoding.
+    
+    Methods:
+        __init__: Initializes the BlockEncoding object.
+        unitary: Returns the block encoding as a BlockEncodingResult object.
+        banded_circulant: Constructs a banded circulant block encoding.    
     """
 
     def __init__(self) -> None:
@@ -58,12 +46,58 @@ class BlockEncoding:
     def circuit(self):
         return self._circuit
 
+    # ------------------------
+    # Block Encoding Methods
+    # ------------------------
+    
+    def __repr__(self):
+        return f"BlockEncoding(alpha={self.alpha}, ancillas={self.ancillas}, error={self.error})"
+    
+    def __str__(self):
+        return f"BlockEncoding with alpha={self.alpha}, ancillas={self.ancillas}, error={self.error}"
+    
+    def __eq__(self, other):
+        if not isinstance(other, BlockEncoding):
+            return NotImplemented
+        return (self.alpha == other.alpha and
+                self.ancillas == other.ancillas and
+                self.error == other.error and
+                self.circuit == other.circuit)
+    
+    # Method to create a banded circulant block encoding
+    # This method is a part of the BlockEncoding class to allow for instance methods
+    # and to maintain consistency with the class structure.
+    def unitary(self, circuit: QuantumCircuit):
+        """
+        Returns the block encoding as a BlockEncodingResult object.
+        
+        Returns:
+            BlockEncoding:
+                A new BlockEncoding object with the provided circuit.
+        """
+        
+        # Validate the input circuit
+        if not isinstance(circuit, QuantumCircuit):
+            raise TypeError("circuit must be a QuantumCircuit instance.")
+        
+        self._circuit = circuit
+        
+        if self._circuit is None:
+            raise ValueError("Block encoding circuit has not been constructed yet.")
+        
+        # Set the properties of the block encoding
+        self._alpha = 1.0
+        self._ancillas = 0
+        self._error = 0.0
+        
+        return self
+
     def banded_circulant(self,
             m: int, 
             arr: np.ndarray,
             alpha: float = 1,
             is_tridiag: bool = False
-            ) -> BlockEncodingResult:
+            ):
         """
         Block encoding of a banded circulant (optionally tridiagonal) matrix
         using the construction from Camps et al. 2024.
@@ -86,8 +120,7 @@ class BlockEncoding:
         
         Returns
         -------
-        BlockEncodingResult
-            A dataclass containing the quantum circuit, alpha, number of ancillas, and error.
+        BlockEncoding Object
 
         Example:
             >>> import numpy as np
@@ -144,16 +177,30 @@ class BlockEncoding:
 
         self._circuit = blckencd
 
-        return BlockEncodingResult(
-        circuit = self._circuit,
-        alpha = self._alpha,
-        ancillas = self._ancillas,
-        error = self._error
-        )
+        return self
+# ------------------------
+# Module-level convenience functions
+# ------------------------
+# # This is outside the class!
+def unitary(circuit: QuantumCircuit) -> BlockEncoding:
+    """
+    Module-level convenience function to create a BlockEncodingResult from a QuantumCircuit.
     
-    # This is outside the class!
-def banded_circulant(m: int, arr: np.ndarray, alpha: float = 1, is_tridiag: bool = False) -> BlockEncodingResult:
+    Args:
+        circuit (QuantumCircuit): The quantum circuit representing the block encoding.
+            
+    Returns:
+        BlockEncoding: A new BlockEncoding object with the provided circuit.
+    """
+    be = BlockEncoding()
+    be.unitary(circuit)
+    return be
+
+def banded_circulant(m: int, arr: np.ndarray, alpha: float = 1, is_tridiag: bool = False) -> BlockEncoding:
     """
     Module-level convenience function for block encoding of a banded circulant matrix.
+    Returns a BlockEncoding object.
     """
-    return BlockEncoding().banded_circulant(m, arr, alpha=alpha, is_tridiag=is_tridiag)
+    be = BlockEncoding()
+    be.banded_circulant(m, arr, alpha=alpha, is_tridiag=is_tridiag)
+    return be

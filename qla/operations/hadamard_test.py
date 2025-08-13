@@ -3,21 +3,31 @@ hadamard_test.py
 """
 import numpy as np
 from qiskit import QuantumCircuit
+from qla.block_encoding.block_encoding import BlockEncoding
 
 def hadamard_test(
-        circ: QuantumCircuit) -> QuantumCircuit:
+        unitary: BlockEncoding) -> BlockEncoding:
     """
-    Reutrns a Hadamard test circuit.
+    Returns a Hadamard test circuit.
 
     Parameters:
-    circ (QuantumCircuit): The quantum circuit to apply the Hadamard test on.
+    unitary (BlockEncoding): The block encoding of the unitary operator to be tested.
+    
+    The Hadamard test is used to estimate the expectation value of a unitary operator
+    with respect to a quantum state. It is commonly used in quantum algorithms for
+    estimating eigenvalues or other properties of quantum states.
+    
     Returns:
-    The QuantumCircuit for Hadamard Test.
+    BlockEncoding: A BlockEncoding object representing the Hadamard test circuit.
     """
-    # Initialize the results array
-    qc = QuantumCircuit(circ.num_qubits + 1)
-    qc.h(0)  # Apply Hadamard gate to the first qubit
-    qc.append(circ, range(1, circ.num_qubits+1))  # Append the input circuit
-    qc.h(0)  # Apply Hadamard gate again to the first qubit
+    hadtest = BlockEncoding()
+    hadtest._circuit = QuantumCircuit(unitary.circuit.num_qubits + 1, name="Hadamard Test")
+    hadtest._circuit.h(0)  # Apply Hadamard gate to the first qubit
+    hadtest._circuit.append((unitary.circuit).to_gate().control(1),range(0, unitary.circuit.num_qubits + 1))
+    hadtest._circuit.h(0)
 
-    return qc
+    hadtest._alpha = unitary.alpha
+    hadtest._ancillas = unitary.ancillas + 1
+    hadtest._error = unitary.error  # Assuming the error is the same as the unitary's error
+    
+    return hadtest

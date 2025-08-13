@@ -1,33 +1,59 @@
-from qiskit import QuantumCircuit
-from qiskit.circuit.library import UnitaryGate
 from qiskit.quantum_info import Operator
+from qla.block_encoding.block_encoding import BlockEncoding
 import numpy as np
 
-def _validate_unitaries(unitaries: list[UnitaryGate]):
-    """Ensure all elements are UnitaryGate or QuantumCircuit."""
-    if not isinstance(unitaries, (list)):
-        raise TypeError("`unitaries` must be a list.")
+def _validate_inputs(unitaries: list[BlockEncoding], coefficients: np.ndarray):
+    """Ensure all elements are BlockEncoding objects."""
+    # Type check
+    if len(unitaries) != len(coefficients):
+        raise ValueError("Number of unitaries must match number of coefficients.")
+    
+    if not isinstance(coefficients, np.ndarray):
+        raise TypeError("`coefficients` must be a numpy array.")
 
-    if not np.issubdtype(unitaries.dtype, np.number):
+    if not np.issubdtype(coefficients.dtype, np.number):
         raise ValueError("arr must be a numeric NumPy array.")
     
+    # Shape check
+    if coefficients.ndim != 1:
+        raise ValueError("`coefficients` must be a 1D numpy array.")
+    
+    if not isinstance(unitaries, list):
+        raise TypeError("`unitaries` must be a list.")
+
     for idx, U in enumerate(unitaries):
-        if not isinstance(U, (QuantumCircuit)):
+        if not isinstance(U, BlockEncoding):
             raise TypeError(
-                f"Element at index {idx} is not a QuantumCircuit "
+                f"Element at index {idx} is not a BlockEncoding "
                 f"(found {type(U).__name__})."
             )
 
-def _process_unitaries(unitaries: list[UnitaryGate]) -> list[np.ndarray]:
+    # Check if the number of ancillas is the same for all unitaries
+    num_ancillas = set(u.ancillas for u in unitaries)
+    if len(num_ancillas) != 1:
+        raise ValueError("All BlockEncodings must have the same number of ancillas.")
+
+    # Check if all the alphas are same for all unitaries
+    alphas = set(u.alpha for u in unitaries)
+    if len(alphas) != 1:
+        raise ValueError("All BlockEncodings must have the same alpha value.")
+    # Check if all the error are same for all unitaries
+    errors = set(u.error for u in unitaries)
+    if len(errors) != 1:
+        raise ValueError("All BlockEncodings must have the same error value.")
+    
+    
+def _process_unitaries(unitaries: list[BlockEncoding]) -> list[np.ndarray]:
         """Convert all unitaries to numpy arrays for consistency."""
+        
         processed = []
         for u in unitaries:
-            if isinstance(u, QuantumCircuit):
-                processed.append(Operator(u).data)
+            if isinstance(u, BlockEncoding):
+                processed.append(Operator(u.circuit).data)
             else:
                 raise TypeError(
                 f"Unsupported unitary type {type(u).__name__}. "
-                "Must be QuantumCircuit"
+                "Must be BlockEncoding."
             )
         return processed
 
@@ -40,16 +66,6 @@ def _normalize_coefficients(coefficients: np.ndarray) -> np.ndarray:
     Returns:
         np.ndarray: Normalized coefficients as a complex-valued array.
     """
-    # Type check
-    if not isinstance(coefficients, np.ndarray):
-        raise TypeError("`coefficients` must be a numpy array.")
-
-    if not np.issubdtype(coefficients.dtype, np.number):
-        raise ValueError("arr must be a numeric NumPy array.")
-    
-    # Shape check
-    if coefficients.ndim != 1:
-        raise ValueError("`coefficients` must be a 1D numpy array.")
 
     # Pad to next power of 2 if necessary
     length = len(coefficients)

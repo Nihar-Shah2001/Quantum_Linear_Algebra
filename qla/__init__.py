@@ -12,10 +12,13 @@ Public API:
 
 # Expose core classes/functions at package level
 from .lcu import lcu
-from .block_encoding.block_encoding import BlockEncoding, banded_circulant
+from .block_encoding.block_encoding import BlockEncoding, banded_circulant, unitary
+from .operations.hadamard_test import hadamard_test
 
 __all__ = [
     "lcu",
     "BlockEncoding",
     "banded_circulant",
+    "unitary",
+    "hadamard_test",
 ]

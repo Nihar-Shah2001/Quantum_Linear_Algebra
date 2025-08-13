@@ -1,3 +1,3 @@
-from .operations import hadamard_test
+from .hadamard_test import hadamard_test
 
 __all__ = ["hadamard_test"]
