@@ -15,6 +15,7 @@ from .lcu import lcu
 from .block_encoding.block_encoding import BlockEncoding, banded_circulant, unitary
 from .operations.hadamard_test import hadamard_test
 from .arithmetic import adder_circ, adder_mod_circ
+from .mat_mul import mat_mul
 
 __all__ = [
     "lcu",
@@ -23,5 +24,6 @@ __all__ = [
     "unitary",
     "hadamard_test",
     "adder_circ",
-    "adder_mod_circ"
+    "adder_mod_circ",
+    "mat_mul"
 ]
