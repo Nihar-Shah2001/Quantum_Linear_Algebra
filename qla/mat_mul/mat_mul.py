@@ -4,7 +4,6 @@ mat_mul.py
 Implementation of Product of Block-encoded matrices
 """
 from qla.block_encoding.block_encoding import BlockEncoding
-import numpy as np
 from qiskit import QuantumRegister, QuantumCircuit
 
 def mat_mul(A: BlockEncoding, B: BlockEncoding) -> BlockEncoding:
@@ -25,12 +24,14 @@ def mat_mul(A: BlockEncoding, B: BlockEncoding) -> BlockEncoding:
     
     mat_mul_circ = QuantumCircuit(Aancs, Bancs, qubs, name="MATMUL")
     
-    mat_mul_circ.append(A.circuit, Aancs + qubs)
-    mat_mul_circ.append(B.circuit, Bancs + qubs)
+    mat_mul_circ.append(B.circuit, Bancs[:] + qubs[:])
+    mat_mul_circ.append(A.circuit, Aancs[:] + qubs[:])
     
-    mat_mul._circuit = mat_mul_circ
-    mat_mul._alpha = A.alpha * B.alpha
-    mat_mul._ancillas = A.ancillas + B.ancillas
-    mat_mul._error = A.alpha * B.error + B.alpha * A.error
+    
+    matmul = BlockEncoding()
+    matmul._circuit = mat_mul_circ
+    matmul._alpha = A.alpha * B.alpha
+    matmul._ancillas = A.ancillas + B.ancillas
+    matmul._error = A.alpha * B.error + B.alpha * A.error
 
-    return mat_mul
+    return matmul
