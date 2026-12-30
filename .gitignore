@@ -1,2 +1,8 @@
 /venv
 /to_be_done.txt
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+*.png
+.DS_Store
