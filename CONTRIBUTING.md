@@ -39,3 +39,17 @@ Coverage only shows that a line ran. Check every construction numerically agains
 - For a bug fix, add a test that fails without the fix.
 
 Record anything a user would notice in `CHANGELOG.md`.
+
+## Releasing
+
+For maintainers. Before the first release, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI with project `qla`, owner `Nihar-Shah2001`, repository `Quantum_Linear_Algebra`, workflow `release.yml` and environment `pypi`.
+
+1. In a pull request, set the new `version` in `pyproject.toml` and rename `[Unreleased]` in `CHANGELOG.md` to that version and date.
+2. After it is merged, tag `main` and push the tag:
+
+   ```sh
+   git switch main && git pull
+   git tag v0.1.0 && git push origin v0.1.0
+   ```
+
+The release workflow then publishes to PyPI and creates a GitHub release. A version on PyPI can never be replaced, only followed by a new one.
