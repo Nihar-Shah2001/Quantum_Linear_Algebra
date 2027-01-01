@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using this metadata.
+title: "Quantum Linear Algebra (qla)"
+type: software
+authors:
+  - family-names: Shah
+    given-names: Nihar
+repository-code: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra
+abstract: Block encodings and quantum linear algebra primitives built on Qiskit.
+keywords:
+  - block encoding
+  - linear combination of unitaries
+  - qiskit
+  - quantum computing
