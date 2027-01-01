@@ -1,8 +1,8 @@
 # Contributing
 
-Bug reports, ideas and pull requests are welcome. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+Bug reports, ideas and pull requests are welcome. By taking part you agree to the [Code of Conduct](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CODE_OF_CONDUCT.md).
 
-- **Bugs and ideas**: [open an issue](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/issues/new/choose). For security problems, follow [SECURITY.md](SECURITY.md) instead.
+- **Bugs and ideas**: [open an issue](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/issues/new/choose). For security problems, follow [SECURITY.md](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/SECURITY.md) instead.
 - **Small fixes**: open a pull request directly.
 - **New constructions or API changes**: open an issue first, so the design can be agreed before you write the code.
 
@@ -37,6 +37,16 @@ Coverage only shows that a line ran. Check every construction numerically agains
 - Compare the full encoded matrix, including `alpha`, and check that `error` and `ancillas` are right.
 - For arithmetic circuits, try every input for small sizes and check every register, including that work qubits return to |0⟩.
 - For a bug fix, add a test that fails without the fix.
+
+## Documentation
+
+The site is built from `docs/` and the docstrings. Building it runs every example, and warnings are errors:
+
+```sh
+pip install -e ".[docs]"
+sphinx-build -W -b html docs docs/_build/html      # then open docs/_build/html/index.html
+sphinx-build -W -b doctest docs docs/_build/doctest
+```
 
 Record anything a user would notice in `CHANGELOG.md`.
 

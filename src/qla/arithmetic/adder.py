@@ -8,7 +8,7 @@ from ._gates import ripple_adder
 
 
 def adder_circ(n: int) -> QuantumCircuit:
-    """Build the adder |a>|b> -> |a>|a+b>.
+    """Build the adder ``|a>|b> -> |a>|a+b>``.
 
     Follows V. Vedral, A. Barenco and A. Ekert, "Quantum networks for elementary
     arithmetic operations", Phys. Rev. A 54(1), 147 (1996).
@@ -17,9 +17,9 @@ def adder_circ(n: int) -> QuantumCircuit:
         n: Number of bits of each input.
 
     Returns:
-        A circuit on 3n + 1 qubits: n carry qubits that start and end in |0>, then a
-        (n qubits), then b (n + 1 qubits, to hold the sum). Registers a and b have
-        their most significant bit first.
+        A circuit on 3n + 1 qubits. In order, they are n carry qubits that start and
+        end in ``|0>``, then a (n qubits), then b (n + 1 qubits, to hold the sum).
+        Registers a and b have their most significant bit first.
 
     Raises:
         TypeError: If n is not an integer.

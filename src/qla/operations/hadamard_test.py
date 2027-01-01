@@ -9,9 +9,9 @@ from qla.block_encoding import BlockEncoding
 def hadamard_test(unitary: BlockEncoding) -> BlockEncoding:
     """Build the Hadamard test of a block encoding's unitary U.
 
-    With the other qubits prepared in |psi>, measuring the first qubit gives 0 with
-    probability (1 + Re<psi|U|psi>) / 2. For an encoded matrix A and
-    |psi> = |0>|phi>, <psi|U|psi> = <phi|A|phi> / alpha.
+    With the other qubits prepared in ``|psi>``, measuring the first qubit gives 0
+    with probability ``(1 + Re<psi|U|psi>) / 2``. For an encoded matrix A and
+    ``|psi> = |0>|phi>``, ``<psi|U|psi> = <phi|A|phi> / alpha``.
 
     Args:
         unitary: The block encoding whose unitary is tested.

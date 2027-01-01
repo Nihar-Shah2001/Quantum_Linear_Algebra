@@ -4,6 +4,8 @@
 
 Quantum Linear Algebra (qla) is a Python library for constructing and manipulating quantum block encodings and related quantum linear algebra primitives. It is designed for educational and research purposes, providing tools to build, analyze, and experiment with block-encoded matrices and the Linear Combination of Unitaries (LCU) method using [Qiskit](https://qiskit.org/).
 
+**[Read the documentation](https://nihar-shah2001.github.io/Quantum_Linear_Algebra/)** for guides and the API reference.
+
 ---
 
 ## Features

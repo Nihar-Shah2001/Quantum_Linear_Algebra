@@ -51,10 +51,10 @@ def banded_circulant(
     45(1), 801-827 (2024).
 
     Args:
-        m: Number of qubits the matrix acts on; the matrix is 2**m x 2**m.
+        m: Number of qubits the matrix acts on; the matrix has 2^m rows.
         arr: The sub-, main- and super-diagonal values [beta, a, gamma].
         alpha: Scale that arr is divided by. It must be large enough that
-            |beta| <= alpha, 0 <= a <= 2 * alpha and |gamma| <= alpha.
+            ``|beta| <= alpha``, ``0 <= a <= 2 * alpha`` and ``|gamma| <= alpha``.
         is_tridiag: Drop the two corner entries that make the matrix periodic.
 
     Returns:

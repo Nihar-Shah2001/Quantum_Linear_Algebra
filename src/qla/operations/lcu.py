@@ -3,9 +3,9 @@
 import numpy as np
 import numpy.typing as npt
 from qiskit import QuantumCircuit
-from qiskit.circuit.library import StatePreparation, UnitaryGate
-from qiskit.quantum_info import Operator
+from qiskit.circuit.library import StatePreparation
 
+from qla._circuits import as_gate
 from qla.block_encoding import BlockEncoding
 
 from ._lcu_validation import check_coefficients, check_encodings
@@ -14,10 +14,10 @@ from ._lcu_validation import check_coefficients, check_encodings
 def lcu(
     unitaries: list[BlockEncoding], coefficients: npt.NDArray[np.number]
 ) -> BlockEncoding:
-    """Block-encode the linear combination sum_i c_i A_i of block-encoded matrices.
+    """Block-encode the linear combination ``sum_i c_i A_i`` of block-encoded matrices.
 
-    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads sqrt(|c_i|), and the phase of
-    c_i is applied in SELECT, so any real or complex coefficients are allowed.
+    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads ``sqrt(|c_i|)``, and the phase
+    of each c_i is applied in SELECT, so any real or complex coefficients are allowed.
 
     Args:
         unitaries: Block encodings of the A_i. They must all have the same number of
@@ -26,7 +26,7 @@ def lcu(
 
     Returns:
         A block encoding with alpha and error equal to those of the inputs times
-        sum_i |c_i|, and ceil(log2(k)) more ancillas for k terms.
+        ``sum_i |c_i|``, and ceil(log2(k)) more ancillas for k terms.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -48,7 +48,7 @@ def lcu(
 
     magnitudes = np.abs(coefficients)
     norm = float(magnitudes.sum())
-    phases = np.exp(1j * np.angle(coefficients))
+    phases = np.angle(coefficients)
     select_qubits = (len(unitaries) - 1).bit_length()
 
     circuit = QuantumCircuit(
@@ -56,7 +56,9 @@ def lcu(
     )
     select = QuantumCircuit(circuit.num_qubits, name="SELECT")
     for i, (encoding, phase) in enumerate(zip(unitaries, phases, strict=True)):
-        gate = UnitaryGate(phase * Operator(encoding.circuit).data, label=f"U_{i}")
+        term = encoding.circuit.copy(name=f"U_{i}")
+        term.global_phase += float(phase)
+        gate = as_gate(term)
         if select_qubits:
             # The index is stored with its most significant bit on qubit 0.
             state = format(i, f"0{select_qubits}b")[::-1]
