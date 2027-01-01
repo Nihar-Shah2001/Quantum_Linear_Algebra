@@ -70,7 +70,7 @@ matrix = encoding.alpha * unitary[:dim, :dim]
 | `unitary(circuit)` | $1$ | $0$ | $0$ |
 | `banded_circulant(m, arr, alpha)` | $4 \cdot$ `alpha` | $3$ | $0$ |
 | `lcu(encodings, c)`, $k$ terms | $\alpha \sum_i \lvert c_i \rvert$ | $a + \lceil \log_2 k \rceil$ | $\epsilon \sum_i \lvert c_i \rvert$ |
-| `mat_mul(A, B)` | $\alpha_A \alpha_B$ | $a_A + a_B$ | $\alpha_A \epsilon_B + \alpha_B \epsilon_A$ |
+| `mat_mul(A, B)` | $\alpha_A \alpha_B$ | $a_A + a_B$ | $\alpha_A \epsilon_B + \alpha_B \epsilon_A + \epsilon_A \epsilon_B$ |
 | `tensor(A, B)` | $\alpha_A \alpha_B$ | $a_A + a_B$ | $\alpha_A \epsilon_B + \alpha_B \epsilon_A + \epsilon_A \epsilon_B$ |
 | `adjoint(A)` | $\alpha_A$ | $a_A$ | $\epsilon_A$ |
 

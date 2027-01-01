@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- `mat_mul` reported an `error` that was too small when both inputs had one, because it left out the product of the two errors.
+
 ### Added
 
 - `adjoint` encodes the conjugate transpose of a block-encoded matrix.
