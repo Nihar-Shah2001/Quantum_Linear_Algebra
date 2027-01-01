@@ -75,7 +75,7 @@ For maintainers. Before the first release, add a [pending trusted publisher](htt
 
    ```sh
    git switch main && git pull
-   git tag v0.1.0 && git push origin v0.1.0
+   git tag -m "qlinalg 0.1.0" v0.1.0 && git push origin v0.1.0
    ```
 
 The release workflow then publishes to PyPI and creates a GitHub release. A version on PyPI can never be replaced, only followed by a new one.
