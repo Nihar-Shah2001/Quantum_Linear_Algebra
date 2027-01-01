@@ -71,8 +71,10 @@ The scripts in `examples/` are worked examples. Each one builds a circuit, saves
 Requires Python 3.10 or newer. Install it with pip:
 
 ```sh
-pip install qla
+pip install qlinalg
 ```
+
+The package is called `qlinalg` on PyPI, and you import it as `qla`.
 
 This pulls in Qiskit and NumPy only. Drawing circuits and running the examples also need Matplotlib, pylatexenc and Qiskit Aer, which come with the `examples` extra:
 

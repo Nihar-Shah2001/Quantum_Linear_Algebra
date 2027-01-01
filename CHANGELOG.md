@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [0.1.0] - 2027-01-01
 
-First version that can be installed as a package.
+First version that can be installed as a package. It is called `qlinalg` on PyPI and is imported as `qla`.
 
 ### Fixed
 

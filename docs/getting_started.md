@@ -5,8 +5,10 @@
 qla needs Python 3.10 or newer. Install it with pip:
 
 ```sh
-pip install qla
+pip install qlinalg
 ```
+
+The package is called `qlinalg` on PyPI, and you import it as `qla`.
 
 This also installs Qiskit and NumPy. To draw circuits as figures, add Matplotlib and pylatexenc:
 

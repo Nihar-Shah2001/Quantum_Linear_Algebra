@@ -68,7 +68,7 @@ Record anything a user would notice in `CHANGELOG.md`.
 
 ## Releasing
 
-For maintainers. Before the first release, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI with project `qla`, owner `Nihar-Shah2001`, repository `Quantum_Linear_Algebra`, workflow `release.yml` and environment `pypi`.
+For maintainers. Before the first release, add a [pending trusted publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI with project `qlinalg`, owner `Nihar-Shah2001`, repository `Quantum_Linear_Algebra`, workflow `release.yml` and environment `pypi`.
 
 1. In a pull request, set the new `version` in `pyproject.toml` and rename `[Unreleased]` in `CHANGELOG.md` to that version and date.
 2. After it is merged, tag `main` and push the tag:
