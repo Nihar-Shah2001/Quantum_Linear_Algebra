@@ -35,10 +35,19 @@ dependencies = [
 # Simulator and circuit drawing, needed by the scripts in examples/
 examples = ["matplotlib>=3.8", "pylatexenc>=2.10", "qiskit-aer>=0.17"]
 test = ["qla[examples]", "hypothesis>=6.100", "pytest>=8.2", "pytest-cov>=5.0", "pytest-xdist>=3.6"]
+docs = [
+    "furo>=2025.12.19",
+    "matplotlib>=3.8",
+    "myst-parser>=5.0",
+    "pylatexenc>=2.10",
+    "sphinx>=9.0",
+    "sphinx-copybutton>=0.5.2",
+]
 # Linters are pinned so that a new release cannot break CI
 dev = ["qla[test]", "mypy==2.5.0", "pre-commit>=4.0", "ruff==0.17.8"]
 
 [project.urls]
+Documentation = "https://nihar-shah2001.github.io/Quantum_Linear_Algebra/"
 Repository = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra"
 Issues = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/issues"
 Changelog = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CHANGELOG.md"
@@ -114,6 +123,7 @@ convention = "google"
     "INP001", # standalone scripts, not a package
     "T201",   # they print their results
 ]
+"docs/conf.py" = ["INP001"] # a configuration file, not a package
 "tests/*" = [
     "PLR2004", # literal expected values
     "S101",    # pytest uses assert

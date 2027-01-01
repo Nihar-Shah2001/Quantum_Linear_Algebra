@@ -14,10 +14,10 @@ from ._lcu_validation import check_coefficients, check_encodings
 def lcu(
     unitaries: list[BlockEncoding], coefficients: npt.NDArray[np.number]
 ) -> BlockEncoding:
-    """Block-encode the linear combination sum_i c_i A_i of block-encoded matrices.
+    """Block-encode the linear combination ``sum_i c_i A_i`` of block-encoded matrices.
 
-    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads sqrt(|c_i|), and the phase of
-    c_i is applied in SELECT, so any real or complex coefficients are allowed.
+    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads ``sqrt(|c_i|)``, and the phase
+    of each c_i is applied in SELECT, so any real or complex coefficients are allowed.
 
     Args:
         unitaries: Block encodings of the A_i. They must all have the same number of
@@ -26,7 +26,7 @@ def lcu(
 
     Returns:
         A block encoding with alpha and error equal to those of the inputs times
-        sum_i |c_i|, and ceil(log2(k)) more ancillas for k terms.
+        ``sum_i |c_i|``, and ceil(log2(k)) more ancillas for k terms.
 
     Raises:
         TypeError: If an argument has the wrong type.

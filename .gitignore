@@ -9,6 +9,7 @@ __pycache__/
 /.venv
 /build/
 /dist/
+/docs/_build/
 .coverage
 .hypothesis/
 .mypy_cache/

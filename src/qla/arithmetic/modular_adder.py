@@ -8,7 +8,7 @@ from ._gates import modular_adder
 
 
 def adder_mod_circ(N: int) -> QuantumCircuit:
-    """Build the modular adder |a>|b> -> |a>|(a+b) mod N> for 0 <= a, b < N.
+    """Build the modular adder ``|a>|b> -> |a>|(a+b) mod N>`` for 0 <= a, b < N.
 
     Follows V. Vedral, A. Barenco and A. Ekert, "Quantum networks for elementary
     arithmetic operations", Phys. Rev. A 54(1), 147 (1996).
@@ -17,9 +17,10 @@ def adder_mod_circ(N: int) -> QuantumCircuit:
         N: The modulus.
 
     Returns:
-        A circuit on 4n + 2 qubits, where n = ceil(log2(N)) + 1. In order: c (n), a
-        (n), b (n + 1), N (n) and t (1). Registers a and b have their most
-        significant bit first; c, N and t are work qubits that start and end in |0>.
+        A circuit on 4n + 2 qubits, where n = ceil(log2(N)) + 1. In order, the
+        registers are c (n qubits), a (n), b (n + 1), N (n) and t (1). Registers a
+        and b have their most significant bit first. Registers c, N and t are work
+        qubits that start and end in ``|0>``.
 
     Raises:
         TypeError: If N is not an integer.

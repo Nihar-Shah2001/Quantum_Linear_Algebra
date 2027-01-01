@@ -10,7 +10,7 @@ from qiskit import QuantumCircuit
 class BlockEncoding:
     """A circuit whose unitary contains a scaled matrix A as a block.
 
-    The block is the one selected when all ancillas start and end in |0>; it equals
+    The block is the one selected when all ancillas start and end in ``|0>``. It equals
     A / alpha up to the given error. Ancillas are the first qubits of the circuit.
 
     Attributes:
