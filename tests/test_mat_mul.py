@@ -40,13 +40,23 @@ def test_mat_mul_encodes_the_product(
 
 
 def test_mat_mul_propagates_scales_errors_and_ancillas() -> None:
-    """The properties combine as alpha_A alpha_B and alpha_A e_B + alpha_B e_A."""
+    """The properties of both factors determine those of the product."""
     a = qla.BlockEncoding(QuantumCircuit(2), 2.0, 1, 0.1)
     b = qla.BlockEncoding(QuantumCircuit(3), 3.0, 2, 0.2)
     product = qla.mat_mul(a, b)
     assert product.alpha == pytest.approx(6.0)
-    assert product.error == pytest.approx(2 * 0.2 + 3 * 0.1)
+    assert product.error == pytest.approx(2 * 0.2 + 3 * 0.1 + 0.1 * 0.2)
     assert product.ancillas == a.ancillas + b.ancillas
+
+
+def test_mat_mul_error_bounds_the_true_error() -> None:
+    """Regression: the bound used to be exceeded when both factors had an error."""
+    a = qla.BlockEncoding(QuantumCircuit(1), 2.0, 0, 0.1)
+    b = qla.BlockEncoding(QuantumCircuit(2), 3.0, 1, 0.2)
+    product = qla.mat_mul(a, b)
+    target = (2.0 + 0.1) * (3.0 + 0.2) * np.eye(2)
+    actual = np.linalg.norm(encoded_matrix(product) - target, ord=2)
+    assert actual == pytest.approx(product.error)
 
 
 def test_mat_mul_rejects_incompatible_inputs() -> None:

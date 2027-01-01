@@ -14,7 +14,8 @@ def mat_mul(A: BlockEncoding, B: BlockEncoding) -> BlockEncoding:
 
     Returns:
         A block encoding with alpha = alpha_A * alpha_B, the ancillas of A followed
-        by those of B, and error = alpha_A * error_B + alpha_B * error_A.
+        by those of B, and error = alpha_A * error_B + alpha_B * error_A
+        + error_A * error_B.
 
     Raises:
         TypeError: If either argument is not a BlockEncoding.
@@ -46,5 +47,5 @@ def mat_mul(A: BlockEncoding, B: BlockEncoding) -> BlockEncoding:
         circuit,
         alpha=A.alpha * B.alpha,
         ancillas=A.ancillas + B.ancillas,
-        error=A.alpha * B.error + B.alpha * A.error,
+        error=A.alpha * B.error + B.alpha * A.error + A.error * B.error,
     )
