@@ -37,7 +37,7 @@ def check_coefficients(coefficients: npt.NDArray[np.number]) -> None:
 
 
 def check_encodings(unitaries: list[BlockEncoding], count: int) -> None:
-    """Require a list of block encodings that agree in size and properties.
+    """Require a list of block encodings of matrices of the same size.
 
     Args:
         unitaries: The argument to check.
@@ -45,7 +45,7 @@ def check_encodings(unitaries: list[BlockEncoding], count: int) -> None:
 
     Raises:
         TypeError: If unitaries is not a list of BlockEncoding objects.
-        ValueError: If the length is wrong or the encodings do not match.
+        ValueError: If the length is wrong or the matrices differ in size.
     """
     if not isinstance(unitaries, list):
         msg = "`unitaries` must be a list."
@@ -61,13 +61,10 @@ def check_encodings(unitaries: list[BlockEncoding], count: int) -> None:
             )
             raise TypeError(msg)
 
-    properties = {
-        "number of qubits": {u.circuit.num_qubits for u in unitaries},
-        "number of ancillas": {u.ancillas for u in unitaries},
-        "alpha": {u.alpha for u in unitaries},
-        "error": {u.error for u in unitaries},
-    }
-    for name, values in properties.items():
-        if len(values) > 1:
-            msg = f"All BlockEncodings must have the same {name}."
-            raise ValueError(msg)
+    sizes = {u.circuit.num_qubits - u.ancillas for u in unitaries}
+    if len(sizes) > 1:
+        msg = (
+            "All BlockEncodings must encode matrices on the same number of qubits, "
+            f"got {sorted(sizes)}."
+        )
+        raise ValueError(msg)

@@ -37,7 +37,7 @@ Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns 
 |---|---|---|---|
 | `qla.block_encoding.unitary(circuit)` | Wraps a unitary circuit as a trivial block encoding | 1 | 0 |
 | `qla.block_encoding.banded_circulant(m, [β, a, γ], is_tridiag, alpha)` | 2ᵐ × 2ᵐ matrix with sub-, main- and super-diagonals β, a, γ. Periodic (circulant) by default, or tridiagonal with `is_tridiag=True`. Follows Camps et al. (2024). | 4·alpha | 3 |
-| `qla.lcu(encodings, coefficients)` | Σᵢ cᵢ Aᵢ by PREPARE–SELECT–PREPARE†, for k encodings that share the same α and ancilla count, and any real or complex cᵢ | α·‖c‖₁ | ⌈log₂ k⌉ + those of one input |
+| `qla.lcu(encodings, coefficients)` | Σᵢ cᵢ Aᵢ by PREPARE–SELECT–PREPARE†, for k encodings of matrices of the same size, and any real or complex cᵢ | Σᵢ \|cᵢ\|·αᵢ | ⌈log₂ k⌉ + the most of any input |
 | `qla.mat_mul(A, B)` | A·B from block encodings of A and B | α_A·α_B | sum of both |
 | `qla.tensor(A, B)` | A ⊗ B from block encodings of A and B, which can differ in size | α_A·α_B | sum of both |
 | `qla.adjoint(A)` | A† from a block encoding of A | unchanged | unchanged |

@@ -16,17 +16,18 @@ def lcu(
 ) -> BlockEncoding:
     """Block-encode the linear combination ``sum_i c_i A_i`` of block-encoded matrices.
 
-    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads ``sqrt(|c_i|)``, and the phase
-    of each c_i is applied in SELECT, so any real or complex coefficients are allowed.
+    Uses PREPARE, SELECT, PREPARE-dagger. PREPARE loads ``sqrt(|c_i| alpha_i)``, up to
+    normalisation, and the phase of each c_i is applied in SELECT. Any real or complex
+    coefficients are allowed, and every term can have its own alpha, ancillas and error.
 
     Args:
-        unitaries: Block encodings of the A_i. They must all have the same number of
-            qubits, number of ancillas, alpha and error.
+        unitaries: Block encodings of the A_i. The matrices must all have the same size.
         coefficients: The c_i, as a 1D array of the same length.
 
     Returns:
-        A block encoding with alpha and error equal to those of the inputs times
-        ``sum_i |c_i|``, and ceil(log2(k)) more ancillas for k terms.
+        A block encoding with alpha = ``sum_i |c_i| alpha_i`` and error =
+        ``sum_i |c_i| error_i``. For k terms, its ancillas are ceil(log2(k)) qubits
+        that select the term, followed by as many as the term with the most needs.
 
     Raises:
         TypeError: If an argument has the wrong type.
@@ -49,13 +50,16 @@ def lcu(
     check_encodings(unitaries, len(coefficients))
 
     magnitudes = np.abs(coefficients)
-    norm = float(magnitudes.sum())
+    # Each circuit contains A_i / alpha_i, so its weight in the sum is |c_i| alpha_i.
+    weights = magnitudes * np.array([encoding.alpha for encoding in unitaries])
+    alpha = float(weights.sum())
     phases = np.angle(coefficients)
     select_qubits = (len(unitaries) - 1).bit_length()
+    term_ancillas = max(encoding.ancillas for encoding in unitaries)
+    ancillas = select_qubits + term_ancillas
+    size = unitaries[0].circuit.num_qubits - unitaries[0].ancillas
 
-    circuit = QuantumCircuit(
-        select_qubits + unitaries[0].circuit.num_qubits, name="LCU"
-    )
+    circuit = QuantumCircuit(ancillas + size, name="LCU")
     select = QuantumCircuit(circuit.num_qubits, name="SELECT")
     for i, (encoding, phase) in enumerate(zip(unitaries, phases, strict=True)):
         term = encoding.circuit.copy(name=f"U_{i}")
@@ -65,11 +69,13 @@ def lcu(
             # The index is stored with its most significant bit on qubit 0.
             state = format(i, f"0{select_qubits}b")[::-1]
             gate = gate.control(select_qubits, ctrl_state=state, annotated=False)
-        select.append(gate, select.qubits)
+        # A term that needs fewer ancillas than others leaves the rest in |0>.
+        used = select_qubits + encoding.ancillas
+        select.append(gate, [*select.qubits[:used], *select.qubits[ancillas:]])
 
     if select_qubits:
         amplitudes = np.zeros(2**select_qubits)
-        amplitudes[: len(magnitudes)] = np.sqrt(magnitudes / norm)
+        amplitudes[: len(weights)] = np.sqrt(weights / alpha)
         prepare = StatePreparation(amplitudes)
         index_qubits = circuit.qubits[:select_qubits][::-1]
         circuit.append(prepare, index_qubits)
@@ -80,7 +86,7 @@ def lcu(
 
     return BlockEncoding(
         circuit,
-        alpha=norm * unitaries[0].alpha,
-        ancillas=select_qubits + unitaries[0].ancillas,
-        error=norm * unitaries[0].error,
+        alpha=alpha,
+        ancillas=ancillas,
+        error=float(magnitudes @ np.array([encoding.error for encoding in unitaries])),
     )
