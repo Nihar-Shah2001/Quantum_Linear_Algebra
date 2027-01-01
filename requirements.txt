@@ -1,6 +1,0 @@
-qiskit>=2.0
-qiskit-aer
-numpy
-matplotlib
-pylatexenc
-pytest

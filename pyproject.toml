@@ -1,0 +1,120 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qla"
+version = "0.1.0"
+description = "Block encodings and quantum linear algebra primitives built on Qiskit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "LicenseRef-Educational-Use"
+license-files = ["LICENSE"]
+authors = [{ name = "Nihar Shah" }]
+keywords = ["quantum computing", "qiskit", "block encoding", "LCU", "linear algebra"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=1.24",
+    "qiskit>=2.0,<3",
+]
+
+[project.optional-dependencies]
+# Simulator and circuit drawing, needed by the scripts in examples/
+examples = ["matplotlib>=3.8", "pylatexenc>=2.10", "qiskit-aer>=0.17"]
+test = ["qla[examples]", "hypothesis>=6.100", "pytest>=8.2", "pytest-cov>=5.0", "pytest-xdist>=3.6"]
+# Linters are pinned so that a new release cannot break CI
+dev = ["qla[test]", "mypy==2.5.0", "pre-commit>=4.0", "ruff==0.17.8"]
+
+[project.urls]
+Repository = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra"
+Issues = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/issues"
+Changelog = "https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+qla = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "8.2"
+testpaths = ["src", "tests"]
+addopts = [
+    "--doctest-modules",
+    "--import-mode=importlib",
+    "--strict-config",
+    "--strict-markers",
+    "-ra",
+]
+filterwarnings = ["error"]
+xfail_strict = true
+
+[tool.coverage.run]
+branch = true
+source = ["qla"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+
+[tool.mypy]
+files = ["src", "tests", "examples"]
+strict = true
+# warn_unreachable and redundant-expr stay off: they flag the runtime type checks that
+# protect callers who do not use a type checker.
+enable_error_code = [
+    "deprecated",
+    "ignore-without-code",
+    "possibly-undefined",
+    "redundant-self",
+    "truthy-bool",
+    "truthy-iterable",
+    "unused-awaitable",
+]
+
+# These packages ship no type information
+[[tool.mypy.overrides]]
+module = ["qiskit.*", "qiskit_aer.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # conflicts with the formatter
+    "CPY001", # the licence is in LICENSE
+    "D203",   # conflicts with D211
+    "D213",   # conflicts with D212
+]
+
+[tool.ruff.lint.pep8-naming]
+ignore-names = ["A", "B", "N"] # matrices and the modulus, as in the literature
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*" = [
+    "INP001", # standalone scripts, not a package
+    "T201",   # they print their results
+]
+"tests/*" = [
+    "PLR2004", # literal expected values
+    "S101",    # pytest uses assert
+]

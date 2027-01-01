@@ -1,0 +1,29 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+First version that can be installed as a package.
+
+### Fixed
+
+- `lcu` encoded the wrong matrix for negative or complex coefficients.
+- `lcu` ignored the `alpha` of its inputs when computing its own `alpha`, and overstated `error` by the same factor.
+- `lcu` crashed when given a single term.
+- `adder_circ` and `adder_mod_circ` returned the `a` register with its bits reversed.
+- `adder_mod_circ` left N in a work register, so applying the circuit twice gave wrong results.
+- `banded_circulant` checked its input before dividing by `alpha`, so some invalid inputs, including NaN, produced a circuit of NaNs, and some valid ones were rejected.
+- `hadamard_test` crashed on encodings built by `banded_circulant` or `mat_mul`.
+
+### Changed
+
+- The code moved to `src/qla`. `lcu`, `mat_mul` and `hadamard_test` are in `qla.operations`; `from qla.lcu import lcu` becomes `from qla import lcu`.
+- `BlockEncoding` is immutable and is created with all its fields: `BlockEncoding(circuit, alpha, ancillas, error)`. Use the functions `qla.unitary` and `qla.banded_circulant` instead of the methods of the same names.
+- `is_tridiag` must be passed to `banded_circulant` by keyword.
+- Sizes that are not integers raise `TypeError` instead of `ValueError`. NumPy integers are accepted.
+
+### Added
+
+- Type annotations for the whole package, with a `py.typed` marker.
+- Validation of the arguments of `lcu`, `mat_mul`, `hadamard_test` and `BlockEncoding`.
