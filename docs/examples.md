@@ -35,6 +35,22 @@ Multiplies two tridiagonal matrices. Explained in [](guide/products.md).
 :language: python
 ```
 
+## Encode a two-dimensional Laplacian
+
+Adds two tensor products with an identity. Explained in [](guide/tensor_products.md).
+
+```{literalinclude} ../examples/tensor.py
+:language: python
+```
+
+## Encode a normal matrix
+
+Multiplies the adjoint of a matrix by the matrix itself. Explained in [](guide/adjoints.md).
+
+```{literalinclude} ../examples/adjoint.py
+:language: python
+```
+
 ## Add integers
 
 Simulates the adder with Qiskit Aer. Explained in [](guide/arithmetic.md).

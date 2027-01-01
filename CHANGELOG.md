@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- `adjoint` encodes the conjugate transpose of a block-encoded matrix.
+- `tensor` encodes the tensor product of two block-encoded matrices.
+
 ## [0.1.0] - 2027-01-01
 
 First version that can be installed as a package. It is called `qlinalg` on PyPI and is imported as `qla`.

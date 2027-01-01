@@ -19,6 +19,10 @@ Everything here can be imported directly from `qla`. The functions are also in t
 
 .. autofunction:: qla.mat_mul
 
+.. autofunction:: qla.tensor
+
+.. autofunction:: qla.adjoint
+
 .. autofunction:: qla.hadamard_test
 ```
 

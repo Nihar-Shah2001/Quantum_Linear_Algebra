@@ -1,6 +1,6 @@
 # qla: quantum linear algebra for Qiskit
 
-qla builds **block encodings**: quantum circuits that contain a matrix you choose, so that a quantum computer can apply it to a state. You construct encodings of simple matrices, then add and multiply them, and qla keeps track of the scale factors and ancilla qubits.
+qla builds **block encodings**: quantum circuits that contain a matrix you choose, so that a quantum computer can apply it to a state. You construct encodings of simple matrices, then add, multiply and transpose them, and qla keeps track of the scale factors and ancilla qubits.
 
 ```{eval-rst}
 .. plot::
@@ -24,6 +24,8 @@ qla builds **block encodings**: quantum circuits that contain a matrix you choos
 | Encode a banded or tridiagonal matrix, or a unitary | [](guide/block_encodings.md) |
 | Add matrices, or combine Pauli operators | [](guide/lcu.md) |
 | Multiply matrices | [](guide/products.md) |
+| Build a matrix on a larger space, such as a 2D grid | [](guide/tensor_products.md) |
+| Take a conjugate transpose | [](guide/adjoints.md) |
 | Estimate an expectation value | [](guide/hadamard_test.md) |
 | Add integers on a quantum computer | [](guide/arithmetic.md) |
 
@@ -45,6 +47,8 @@ concepts
 guide/block_encodings
 guide/lcu
 guide/products
+guide/tensor_products
+guide/adjoints
 guide/hadamard_test
 guide/arithmetic
 examples
