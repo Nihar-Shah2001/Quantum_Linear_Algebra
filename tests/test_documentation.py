@@ -65,5 +65,5 @@ def test_every_example_is_on_the_examples_page() -> None:
 
 def test_version_matches_the_installed_distribution() -> None:
     """__version__ has a single source, pyproject.toml."""
-    assert qla.__version__ == version("qla")
+    assert qla.__version__ == version("qlinalg")
     assert set(qla.__all__) <= set(dir(qla))

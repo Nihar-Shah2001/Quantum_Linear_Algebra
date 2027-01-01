@@ -68,11 +68,13 @@ The scripts in `examples/` are worked examples. Each one builds a circuit, saves
 
 ## Installation
 
-Requires Python 3.10 or newer. Install straight from GitHub:
+Requires Python 3.10 or newer. Install it with pip:
 
 ```sh
-pip install "qla @ git+https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra.git"
+pip install qlinalg
 ```
+
+The package is called `qlinalg` on PyPI, and you import it as `qla`.
 
 This pulls in Qiskit and NumPy only. Drawing circuits and running the examples also need Matplotlib, pylatexenc and Qiskit Aer, which come with the `examples` extra:
 
@@ -105,7 +107,7 @@ Modules whose names start with an underscore are internal.
 
 ## Development
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks every change must pass, and [CHANGELOG.md](CHANGELOG.md) for what changed.
+See [CONTRIBUTING.md](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CONTRIBUTING.md) for the setup and the checks every change must pass, and [CHANGELOG.md](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CHANGELOG.md) for what changed.
 
 ## References
 
@@ -115,8 +117,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks every change
 
 ## Citing
 
-If you use qla in your work, please cite it. Use the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff).
+If you use qla in your work, please cite it. Use the **Cite this repository** button on GitHub, which reads [CITATION.cff](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/CITATION.cff).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/blob/main/LICENSE)

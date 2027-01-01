@@ -4,7 +4,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-First version that can be installed as a package.
+## [0.1.0] - 2027-01-01
+
+First version that can be installed as a package. It is called `qlinalg` on PyPI and is imported as `qla`.
 
 ### Fixed
 
@@ -31,3 +33,6 @@ First version that can be installed as a package.
 - A [documentation site](https://nihar-shah2001.github.io/Quantum_Linear_Algebra/) with guides, examples and an API reference.
 - Type annotations for the whole package, with a `py.typed` marker.
 - Validation of the arguments of `lcu`, `mat_mul`, `hadamard_test` and `BlockEncoding`.
+
+[Unreleased]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/releases/tag/v0.1.0

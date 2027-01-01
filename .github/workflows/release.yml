@@ -51,7 +51,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: pypi
-      url: https://pypi.org/project/qla/
+      url: https://pypi.org/project/qlinalg/
     permissions:
       id-token: write # to authenticate to PyPI without a stored password
     steps:

@@ -2,11 +2,13 @@
 
 ## Install
 
-qla needs Python 3.10 or newer. Until the first release is on PyPI, install it from GitHub:
+qla needs Python 3.10 or newer. Install it with pip:
 
 ```sh
-pip install "qla @ git+https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra.git"
+pip install qlinalg
 ```
+
+The package is called `qlinalg` on PyPI, and you import it as `qla`.
 
 This also installs Qiskit and NumPy. To draw circuits as figures, add Matplotlib and pylatexenc:
 

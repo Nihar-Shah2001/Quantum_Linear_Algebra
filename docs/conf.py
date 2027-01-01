@@ -5,7 +5,7 @@ from importlib.metadata import version as installed_version
 project = "qla"
 author = "Nihar Shah"
 copyright = "2025, Nihar Shah"  # noqa: A001
-version = release = installed_version("qla")
+version = release = installed_version("qlinalg")
 
 extensions = [
     "matplotlib.sphinxext.plot_directive",
