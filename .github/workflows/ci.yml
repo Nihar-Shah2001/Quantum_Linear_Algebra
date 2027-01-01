@@ -113,13 +113,23 @@ jobs:
       # Check the output of every example
       - run: sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
 
-  # A single check to require in the branch protection rules
+  # A single check to require in the branch protection rules. It looks up every job
+  # instead of using needs.*.result, which does not report a job that never got a
+  # runner as failed or cancelled.
   ci-passed:
     name: CI passed
     if: always()
     needs: [lint, test, minimum-versions, package, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read # to look up the results of the other jobs
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
-        run: exit 1
+      - run: |
+          jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name != "CI passed") | "\(.conclusion) \(.name)"')
+          echo "$jobs"
+          test -n "$jobs"
+          ! grep -v '^success ' <<< "$jobs"
+        env:
+          GH_TOKEN: ${{ github.token }}
