@@ -8,7 +8,11 @@ import qla
 
 
 def main() -> None:
-    """Build, draw and simulate the adder."""
+    """Build, draw and simulate the adder.
+
+    Raises:
+        RuntimeError: If the simulated sum is wrong.
+    """
     rng = np.random.default_rng()
     a, b = (int(value) for value in rng.integers(0, 30, size=2))
     n = max(a, b, 1).bit_length()

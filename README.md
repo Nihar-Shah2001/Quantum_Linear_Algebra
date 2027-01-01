@@ -28,7 +28,7 @@ U = [ A/α  * ]
     [  *   * ]
 ```
 
-Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns come from ancilla qubits. Every `qla` routine returns a `BlockEncoding` object carrying its `circuit`, `alpha`, `ancillas` and `error`, so encodings can be combined (summed with LCU, multiplied with `mat_mul`) while the normalisation and ancilla count are tracked automatically.
+Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns come from ancilla qubits. Every function that builds or combines encodings returns a `BlockEncoding` object carrying its `circuit`, `alpha`, `ancillas` and `error`, so encodings can be combined (summed with LCU, multiplied with `mat_mul`) while the normalisation and ancilla count are tracked automatically.
 
 ## API
 
@@ -53,7 +53,7 @@ A = qla.block_encoding.banded_circulant(m, np.array([0.3, 0.5, 0.2]), is_tridiag
 B = qla.block_encoding.banded_circulant(m, np.array([0.1, 0.4, 0.6]), is_tridiag=True)
 
 C = qla.mat_mul(A, B)  # block encoding of A·B
-print(C)  # BlockEncoding with alpha=16, ancillas=6, error=0
+print(C)  # BlockEncoding with alpha=16, ancillas=6, error=0.0
 C.circuit.draw("mpl")
 ```
 

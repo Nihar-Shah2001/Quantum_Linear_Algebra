@@ -2,7 +2,9 @@
 
 import numpy as np
 import pytest
+from qiskit import QuantumCircuit
 from qiskit.circuit.random import random_circuit
+from qiskit.exceptions import QiskitError
 from qiskit.quantum_info import Statevector
 
 import qla
@@ -38,6 +40,14 @@ def test_adds_one_ancilla_and_keeps_the_scale() -> None:
     assert result.ancillas == encoding.ancillas + 1
     assert result.circuit.num_qubits == encoding.circuit.num_qubits + 1
     assert (result.alpha, result.error) == (encoding.alpha, encoding.error)
+
+
+def test_rejects_measurements() -> None:
+    """Only unitary circuits can be controlled."""
+    measured = QuantumCircuit(1, 1)
+    measured.measure(0, 0)
+    with pytest.raises(QiskitError):
+        qla.hadamard_test(qla.unitary(measured))
 
 
 def test_rejects_other_types() -> None:

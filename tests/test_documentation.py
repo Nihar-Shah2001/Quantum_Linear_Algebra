@@ -1,5 +1,6 @@
 """Run the example scripts and the code in the README."""
 
+import inspect
 import re
 import runpy
 from importlib.metadata import version
@@ -35,6 +36,31 @@ def test_readme_code_runs() -> None:
     assert blocks
     for block in blocks:
         exec(compile(block, "README.md", "exec"), {})  # noqa: S102
+
+
+def test_every_public_name_is_in_the_api_reference() -> None:
+    """A new public function cannot be left out of the documentation."""
+    reference = (ROOT / "docs" / "api.md").read_text(encoding="utf-8")
+    documented = re.findall(
+        r"auto(?:class|function):: qla\.(\w+)$", reference, re.MULTILINE
+    )
+    assert sorted(documented) == sorted(qla.__all__)
+
+
+@pytest.mark.parametrize("name", qla.__all__)
+def test_every_public_docstring_is_complete(name: str) -> None:
+    """Users can rely on every docstring listing inputs, errors and an example."""
+    docstring = inspect.getdoc(getattr(qla, name)) or ""
+    inputs = "Attributes:" if inspect.isclass(getattr(qla, name)) else "Args:"
+    for section in (inputs, "Raises:", "Example:"):
+        assert f"\n{section}\n" in docstring, section
+
+
+def test_every_example_is_on_the_examples_page() -> None:
+    """A new example script cannot be left out of the documentation."""
+    page = (ROOT / "docs" / "examples.md").read_text(encoding="utf-8")
+    shown = re.findall(r"{literalinclude} \.\./examples/(\S+)", page)
+    assert sorted(shown) == [path.name for path in EXAMPLES]
 
 
 def test_version_matches_the_installed_distribution() -> None:

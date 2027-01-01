@@ -38,7 +38,22 @@ Coverage only shows that a line ran. Check every construction numerically agains
 - For arithmetic circuits, try every input for small sizes and check every register, including that work qubits return to |0⟩.
 - For a bug fix, add a test that fails without the fix.
 
+## Adding a construction
+
+1. Put the code in the subpackage it belongs to: `block_encoding` for new encodings, `operations` for functions that combine them, `arithmetic` for integer circuits. Modules that start with an underscore are internal.
+2. Follow the [qubit order](https://nihar-shah2001.github.io/Quantum_Linear_Algebra/concepts.html#qubit-order): ancillas first, and the most significant bit first. Work qubits must return to |0⟩.
+3. Set `alpha`, `ancillas` and `error` exactly, and derive `error` as an upper bound. Do not turn inputs into dense matrices, which limits their size and can lose precision.
+4. Check the arguments and raise `TypeError` or `ValueError` with a message that says what is allowed.
+5. Export the function from its subpackage and from `qla`.
+
 ## Documentation
+
+Everything is documented, including internal functions and tests. Docstrings use the Google style, and CI checks that they describe what is returned and raised. Every public function also needs:
+
+- a docstring that lists its arguments, its errors and an example, and cites the paper it follows
+- an entry in `docs/api.md`
+- a section in the matching guide under `docs/guide/`, with any limits stated plainly
+
 
 The site is built from `docs/` and the docstrings. Building it runs every example, and warnings are errors:
 
@@ -46,6 +61,7 @@ The site is built from `docs/` and the docstrings. Building it runs every exampl
 pip install -e ".[docs]"
 sphinx-build -W -b html docs docs/_build/html      # then open docs/_build/html/index.html
 sphinx-build -W -b doctest docs docs/_build/doctest
+sphinx-build -b linkcheck docs docs/_build/linkcheck   # optional, needs the network
 ```
 
 Record anything a user would notice in `CHANGELOG.md`.

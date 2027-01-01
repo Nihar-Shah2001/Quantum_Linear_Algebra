@@ -22,6 +22,17 @@ class BlockEncoding:
     Raises:
         TypeError: If circuit is not a QuantumCircuit.
         ValueError: If a numeric field is out of range.
+
+    Example:
+        Measuring the ancilla of this circuit as 0 applies cos(0.4) times the identity:
+
+        >>> from qiskit import QuantumCircuit
+        >>> import qla
+        >>> circuit = QuantumCircuit(2)
+        >>> _ = circuit.ry(0.8, 0)
+        >>> encoding = qla.BlockEncoding(circuit, alpha=1.0, ancillas=1, error=0.0)
+        >>> encoding.ancillas
+        1
     """
 
     circuit: QuantumCircuit = field(repr=False)
@@ -30,7 +41,12 @@ class BlockEncoding:
     error: float
 
     def __post_init__(self) -> None:
-        """Reject inconsistent fields."""
+        """Reject inconsistent fields.
+
+        Raises:
+            TypeError: If circuit is not a QuantumCircuit.
+            ValueError: If a numeric field is out of range.
+        """
         if not isinstance(self.circuit, QuantumCircuit):
             msg = "circuit must be a QuantumCircuit instance."
             raise TypeError(msg)
