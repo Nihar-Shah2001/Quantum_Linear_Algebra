@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 First version that can be installed as a package.
 
 ### Fixed
@@ -28,3 +30,6 @@ First version that can be installed as a package.
 
 - Type annotations for the whole package, with a `py.typed` marker.
 - Validation of the arguments of `lcu`, `mat_mul`, `hadamard_test` and `BlockEncoding`.
+
+[Unreleased]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/releases/tag/v0.1.0
