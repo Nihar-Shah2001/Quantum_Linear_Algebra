@@ -113,8 +113,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks every change
 
 ## Citing
 
-Acknowledgment is required by the license. Use the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff).
+If you use qla in your work, please cite it. Use the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff).
 
 ## License
 
-Educational Use License: free to use, modify and share for educational and research purposes. See [LICENSE](LICENSE).
+[MIT](LICENSE)
