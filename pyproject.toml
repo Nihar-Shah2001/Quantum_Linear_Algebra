@@ -105,7 +105,15 @@ ignore_missing_imports = true
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["ALL"]
+select = [
+    "ALL",
+    # Preview rules: docstrings must describe what is returned, yielded and raised
+    "DOC201",
+    "DOC402",
+    "DOC501",
+]
+preview = true
+explicit-preview-rules = true
 ignore = [
     "COM812", # conflicts with the formatter
     "CPY001", # the licence is in LICENSE

@@ -46,7 +46,7 @@ def banded(
 
 
 def flatten(circuit: QuantumCircuit) -> list[ClassicalGate]:
-    """Expand a reversible circuit into X, CX, CCX and SWAP gates."""
+    """Return a reversible circuit as a flat list of X, CX, CCX and SWAP gates."""
     gates: list[ClassicalGate] = []
     for instruction in circuit.data:
         qubits = tuple(circuit.find_bit(q).index for q in instruction.qubits)
@@ -62,7 +62,7 @@ def flatten(circuit: QuantumCircuit) -> list[ClassicalGate]:
 
 
 def run_classically(gates: list[ClassicalGate], bits: Sequence[int]) -> list[int]:
-    """Apply flattened reversible gates to a computational basis state."""
+    """Return the basis state that flattened gates map the given basis state to."""
     state = list(bits)
     for name, qubits in gates:
         if name == "swap":

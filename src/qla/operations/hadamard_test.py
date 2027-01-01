@@ -23,6 +23,8 @@ def hadamard_test(unitary: BlockEncoding) -> BlockEncoding:
 
     Raises:
         TypeError: If unitary is not a BlockEncoding.
+        qiskit.exceptions.QiskitError: If its circuit contains an operation that
+            is not unitary, such as a measurement.
 
     Example:
         >>> from qiskit import QuantumCircuit

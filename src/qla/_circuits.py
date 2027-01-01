@@ -12,6 +12,12 @@ def as_gate(circuit: QuantumCircuit) -> Gate:
     QuantumCircuit.to_gate rejects everything that is not a Gate. That includes
     circuits appended to other circuits, barriers and annotated operations.
 
+    Args:
+        circuit: The circuit to convert. It is not modified.
+
+    Returns:
+        A gate with the same unitary, including the global phase. Barriers are dropped.
+
     Raises:
         QiskitError: If the circuit contains an operation that is not unitary.
     """

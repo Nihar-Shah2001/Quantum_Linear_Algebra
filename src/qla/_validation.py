@@ -10,6 +10,9 @@ def positive_int(value: int, name: str) -> int:
         value: The argument to check. NumPy integers are accepted.
         name: The argument's name, used in error messages.
 
+    Returns:
+        The value as a built-in int.
+
     Raises:
         TypeError: If value is not an integer.
         ValueError: If value is less than 1.

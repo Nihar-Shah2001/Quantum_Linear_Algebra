@@ -28,6 +28,6 @@ First version that can be installed as a package.
 
 ### Added
 
-- A [documentation site](https://nihar-shah2001.github.io/Quantum_Linear_Algebra/) with guides and an API reference.
+- A [documentation site](https://nihar-shah2001.github.io/Quantum_Linear_Algebra/) with guides, examples and an API reference.
 - Type annotations for the whole package, with a `py.typed` marker.
 - Validation of the arguments of `lcu`, `mat_mul`, `hadamard_test` and `BlockEncoding`.

@@ -8,7 +8,11 @@ import qla
 
 
 def main() -> None:
-    """Build, draw and simulate the modular adder."""
+    """Build, draw and simulate the modular adder.
+
+    Raises:
+        RuntimeError: If the simulated sum is wrong.
+    """
     rng = np.random.default_rng()
     modulus = int(rng.integers(1, 15))
     a, b = (int(value) for value in rng.integers(0, modulus, size=2))
