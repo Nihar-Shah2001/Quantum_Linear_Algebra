@@ -62,6 +62,6 @@ All the inputs must have the same number of qubits and ancillas, and the same `a
 BlockEncoding(alpha=18.0, ancillas=4, error=0.0)
 ```
 
-## Limits
+## Cost
 
-`lcu` converts every term to a dense matrix on your computer before building the circuit. Memory and time grow as $4^n$ for terms on $n$ qubits, counting their ancillas, so it is practical for roughly 10 qubits or fewer.
+Every gate of every term becomes a controlled gate, so the circuit grows with the total number of gates in the terms. Building it takes time but little memory: on a laptop, two terms that act on 15-qubit matrices take about 10 seconds.
