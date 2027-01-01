@@ -1,5 +1,13 @@
 # Contributing
 
+Bug reports, ideas and pull requests are welcome. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+- **Bugs and ideas**: [open an issue](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/issues/new/choose). For security problems, follow [SECURITY.md](SECURITY.md) instead.
+- **Small fixes**: open a pull request directly.
+- **New constructions or API changes**: open an issue first, so the design can be agreed before you write the code.
+
+Fork the repository, work on a branch, and open the pull request against `main`. The code owner is asked to review it.
+
 ## Setup
 
 ```sh

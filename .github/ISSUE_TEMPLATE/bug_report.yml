@@ -1,0 +1,27 @@
+name: Bug report
+description: Something crashes or gives a wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Say what you expected and what you got instead, including the full error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Code to reproduce it
+      description: The smallest script that shows the problem. For a wrong result, include the matrix or value you expected.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Your operating system, and the output of `python --version` and `pip show qla qiskit numpy`.
+      render: text
+    validations:
+      required: true

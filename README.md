@@ -111,6 +111,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks every change
 - V. Vedral, A. Barenco, A. Ekert. *Quantum networks for elementary arithmetic operations.* Phys. Rev. A 54(1), 147 (1996).
 - A. M. Childs, N. Wiebe. *Hamiltonian simulation using linear combinations of unitary operations.* Quantum Inf. Comput. 12, 901–924 (2012).
 
+## Citing
+
+Acknowledgment is required by the license. Use the **Cite this repository** button on GitHub, which reads [CITATION.cff](CITATION.cff).
+
 ## License
 
 Educational Use License: free to use, modify and share for educational and research purposes. See [LICENSE](LICENSE).
