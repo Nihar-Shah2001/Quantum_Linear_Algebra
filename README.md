@@ -1,5 +1,7 @@
 # Quantum Linear Algebra (qla)
 
+[![CI](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/actions/workflows/ci.yml/badge.svg)](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/actions/workflows/ci.yml)
+
 Quantum Linear Algebra (qla) is a Python library for constructing and manipulating quantum block encodings and related quantum linear algebra primitives. It is designed for educational and research purposes, providing tools to build, analyze, and experiment with block-encoded matrices and the Linear Combination of Unitaries (LCU) method using [Qiskit](https://qiskit.org/).
 
 ---
@@ -32,7 +34,7 @@ Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns 
 |---|---|---|---|
 | `qla.block_encoding.unitary(circuit)` | Wraps a unitary circuit as a trivial block encoding | 1 | 0 |
 | `qla.block_encoding.banded_circulant(m, [β, a, γ], is_tridiag, alpha)` | 2ᵐ × 2ᵐ matrix with sub-, main- and super-diagonals β, a, γ. Periodic (circulant) by default, or tridiagonal with `is_tridiag=True`. Follows Camps et al. (2024). | 4·alpha | 3 |
-| `qla.lcu(encodings, coefficients)` | Σᵢ cᵢ Uᵢ by PREPARE–SELECT–PREPARE† | ‖c‖₁ | ⌈log₂ k⌉ |
+| `qla.lcu(encodings, coefficients)` | Σᵢ cᵢ Aᵢ by PREPARE–SELECT–PREPARE†, for k encodings that share the same α and ancilla count, and any real or complex cᵢ | α·‖c‖₁ | ⌈log₂ k⌉ + those of one input |
 | `qla.mat_mul(A, B)` | A·B from block encodings of A and B | α_A·α_B | sum of both |
 | `qla.hadamard_test(encoding)` | Hadamard-test circuit for estimating ⟨ψ\|U\|ψ⟩ | unchanged | +1 |
 | `qla.adder_circ(n)` | \|a⟩\|b⟩ → \|a⟩\|a+b⟩ on n-bit inputs (Vedral, Barenco & Ekert 1996) | – | – |
@@ -44,41 +46,64 @@ Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns 
 import numpy as np
 import qla
 
-m = 3                                  # operator acts on 3 qubits: an 8 × 8 matrix
+m = 3  # operator acts on 3 qubits: an 8 × 8 matrix
 A = qla.block_encoding.banded_circulant(m, np.array([0.3, 0.5, 0.2]), is_tridiag=True)
 B = qla.block_encoding.banded_circulant(m, np.array([0.1, 0.4, 0.6]), is_tridiag=True)
 
-C = qla.mat_mul(A, B)                  # block encoding of A·B
-print(C)                               # BlockEncoding with alpha=16, ancillas=6, error=0
+C = qla.mat_mul(A, B)  # block encoding of A·B
+print(C)  # BlockEncoding with alpha=16, ancillas=6, error=0
 C.circuit.draw("mpl")
 ```
 
-The `run_*.py` scripts in the repository root are worked examples. Each one builds a circuit, extracts the encoded block with `qiskit.quantum_info.Operator` (or simulates it with Aer for the adders), and checks it against the classical result:
+The scripts in `examples/` are worked examples. Each one builds a circuit, saves a diagram, and checks the result against the classical answer (the adders are simulated with Aer):
 
 | Script | Demonstrates |
 |---|---|
-| `run_block_encoding.py` | `unitary` and `banded_circulant`, and saves circuit diagrams |
-| `run_lcu_circuit.py` | LCU of random unitaries, compared with Σ cᵢUᵢ, plus the Hadamard test |
-| `run_mat_mul.py` | Product of two tridiagonal block encodings, compared with A·B |
-| `run_adder.py`, `run_add_mod.py` | Adder and modular adder on random inputs, simulated with Aer |
+| `examples/block_encoding.py` | `banded_circulant`, with the matrix read back from the circuit |
+| `examples/lcu.py` | LCU of random unitaries with complex coefficients, plus the Hadamard test |
+| `examples/mat_mul.py` | Product of two tridiagonal block encodings, compared with A·B |
+| `examples/adder.py`, `examples/modular_adder.py` | Adder and modular adder on random inputs, simulated with Aer |
 
 ## Installation
 
-```sh
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-python run_mat_mul.py
-```
-
-Tested with Python 3.12, Qiskit 2.6, Qiskit Aer 0.18 and NumPy 2.6.
-
-## Tests
+Requires Python 3.10 or newer. Install straight from GitHub:
 
 ```sh
-pytest
+pip install "qla @ git+https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra.git"
 ```
 
-The tests check that every construction encodes exactly the intended matrix (tridiagonal and circulant encodings, LCU, matrix products), that the adders give the right sums, and that invalid inputs are rejected.
+This pulls in Qiskit and NumPy only. Drawing circuits and running the examples also need Matplotlib, pylatexenc and Qiskit Aer, which come with the `examples` extra:
+
+```sh
+git clone https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra.git
+cd Quantum_Linear_Algebra
+pip install ".[examples]"
+python examples/mat_mul.py
+```
+
+## Conventions
+
+- Ancillas are the first qubits of every circuit. The encoded matrix is the block where all ancillas start and end in |0⟩.
+- `banded_circulant` and the adders store the most significant bit first. Qiskit's own matrices use the opposite order, so call `circuit.reverse_bits()` before `Operator(...)` to get the encoded matrix in the top-left corner.
+- The work qubits of both adders start and end in |0⟩.
+- `hadamard_test` copies `alpha` and `error` from its input so results can be rescaled. Its circuit is not itself a block encoding of the input matrix.
+
+## Project layout
+
+```
+src/qla/
+├── block_encoding/   BlockEncoding class, unitary, banded_circulant
+├── operations/       lcu, mat_mul, hadamard_test
+└── arithmetic/       adder_circ, adder_mod_circ
+examples/             runnable scripts
+tests/                pytest suite
+```
+
+Modules whose names start with an underscore are internal.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks every change must pass, and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## References
 
@@ -88,4 +113,4 @@ The tests check that every construction encodes exactly the intended matrix (tri
 
 ## License
 
-Educational Use License: free to use, modify and share for educational and research purposes. See [License](License).
+Educational Use License: free to use, modify and share for educational and research purposes. See [LICENSE](LICENSE).

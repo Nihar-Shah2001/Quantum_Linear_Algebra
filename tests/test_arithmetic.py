@@ -1,45 +1,82 @@
+"""Exhaustive tests of the reversible arithmetic circuits."""
+
 import numpy as np
 import pytest
-from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, transpile
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
 
 import qla
 
-aer = pytest.importorskip("qiskit_aer")
+from .helpers import flatten, run_classically, to_bits
 
 
-def _run_once(qc: QuantumCircuit) -> int:
-    backend = aer.AerSimulator()
-    counts = backend.run(transpile(qc, backend), shots=1).result().get_counts()
-    return int(next(iter(counts))[::-1], 2)
+@pytest.mark.parametrize("n", range(1, 6))
+def test_adder_maps_every_input_correctly(n: int) -> None:
+    """|0>|a>|b> -> |0>|a>|a+b> for all n-bit a and b, leaving a and carries intact."""
+    gates = flatten(qla.adder_circ(n))
+    for a in range(2**n):
+        for b in range(2**n):
+            out = run_classically(gates, [0] * n + to_bits(a, n) + to_bits(b, n + 1))
+            assert out == [0] * n + to_bits(a, n) + to_bits(a + b, n + 1), (a, b)
 
 
-@pytest.mark.parametrize("a, b", [(0, 0), (3, 5), (7, 7), (13, 2)])
-def test_adder_computes_sum(a, b):
-    n = max(1, int(np.ceil(np.log2(max(a, b, 1) + 1))))
-    qc = QuantumCircuit(3 * n + 1, n + 1)
-    for idx, bit in enumerate(format(a, f"0{n}b")):
-        if bit == "1":
-            qc.x(idx + n)
-    for idx, bit in enumerate(format(b, f"0{n + 1}b")):
-        if bit == "1":
-            qc.x(idx + 2 * n)
-    qc.append(qla.arithmetic.adder_circ(n), range(3 * n + 1))
-    qc.measure(range(2 * n, 3 * n + 1), range(n + 1))
-    assert _run_once(qc) == a + b
+@pytest.mark.parametrize("modulus", range(1, 18))
+def test_modular_adder_maps_every_input_correctly(modulus: int) -> None:
+    """Every valid (a, b) gives (a+b) mod N with a and all work qubits restored."""
+    circuit = qla.adder_mod_circ(modulus)
+    n = (circuit.num_qubits - 2) // 4
+    gates = flatten(circuit)
+    for a in range(modulus):
+        for b in range(modulus):
+            work = [0] * (n + 1)
+            out = run_classically(
+                gates, [0] * n + to_bits(a, n) + to_bits(b, n + 1) + work
+            )
+            total = to_bits((a + b) % modulus, n + 1)
+            assert out == [0] * n + to_bits(a, n) + total + work, (a, b)
 
 
-@pytest.mark.parametrize("a, b, N", [(0, 0, 5), (3, 4, 5), (6, 6, 7), (2, 9, 11)])
-def test_adder_mod_computes_sum_mod_n(a, b, N):
-    n = int(np.ceil(np.log2(N))) + 1
-    c, ra, rb = QuantumRegister(n), QuantumRegister(n), QuantumRegister(n + 1)
-    nreg, t, out = QuantumRegister(n), QuantumRegister(1), ClassicalRegister(n + 1)
-    qc = QuantumCircuit(c, ra, rb, nreg, t, out)
-    for i, bit in enumerate(format(a, f"0{n}b")):
-        if bit == "1":
-            qc.x(ra[i])
-    for i, bit in enumerate(format(b, f"0{n + 1}b")):
-        if bit == "1":
-            qc.x(rb[i])
-    qc.append(qla.arithmetic.adder_mod_circ(N), c[:] + ra[:] + rb[:] + nreg[:] + t[:])
-    qc.measure(rb, out)
-    assert _run_once(qc) == (a + b) % N
+def test_modular_adder_can_be_applied_repeatedly() -> None:
+    """Work qubits come back clean, so the circuit composes with itself."""
+    modulus, a, b = 5, 3, 4
+    circuit = qla.adder_mod_circ(modulus)
+    n = (circuit.num_qubits - 2) // 4
+    state = [0] * n + to_bits(a, n) + to_bits(b, n + 1) + [0] * (n + 1)
+    for repeat in range(1, 4):
+        state = run_classically(flatten(circuit), state)
+        assert state[2 * n : 3 * n + 1] == to_bits((repeat * a + b) % modulus, n + 1)
+
+
+def test_adder_acts_linearly_on_superpositions() -> None:
+    """Check in full quantum simulation: (|1> + |2>)|3> -> (|1>|4> + |2>|5>)."""
+    n = 2
+    circuit = QuantumCircuit(3 * n + 1)
+    circuit.h(n)
+    circuit.cx(n, n + 1)
+    circuit.x(n + 1)
+    circuit.x([2 * n + 1, 2 * n + 2])
+    circuit.append(qla.adder_circ(n), range(3 * n + 1))
+    expected = np.zeros(2 ** (3 * n + 1))
+    for a, total in ((1, 4), (2, 5)):
+        bits = [0] * n + to_bits(a, n) + to_bits(total, n + 1)
+        expected[sum(bit << i for i, bit in enumerate(bits))] = np.sqrt(0.5)
+    np.testing.assert_allclose(Statevector(circuit).data, expected, atol=1e-10)
+
+
+@pytest.mark.parametrize("value", [0, -1])
+def test_sizes_must_be_positive(value: int) -> None:
+    """Zero and negative sizes are rejected."""
+    with pytest.raises(ValueError, match="n must be at least 1"):
+        qla.adder_circ(value)
+    with pytest.raises(ValueError, match="N must be at least 1"):
+        qla.adder_mod_circ(value)
+
+
+def test_sizes_must_be_integers() -> None:
+    """Floats are rejected, NumPy integers are accepted."""
+    with pytest.raises(TypeError, match="n must be an integer"):
+        qla.adder_circ(2.0)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="N must be an integer"):
+        qla.adder_mod_circ(2.0)  # type: ignore[arg-type]
+    size: int = np.int64(2)  # type: ignore[assignment]
+    assert qla.adder_circ(size).num_qubits == qla.adder_circ(2).num_qubits

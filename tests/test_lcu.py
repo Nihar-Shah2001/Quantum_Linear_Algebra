@@ -1,48 +1,144 @@
+"""Tests of the linear combination of unitaries."""
+
 import numpy as np
+import numpy.typing as npt
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from qiskit import QuantumCircuit
 from qiskit.circuit.random import random_circuit
-from qiskit.quantum_info import Operator
 
 import qla
 
-
-def lcu_matrix(be, m: int) -> np.ndarray:
-    """alpha * top-left block of an LCU circuit, extracted as in run_lcu_circuit.py.
-
-    lcu() puts its ancillas on the low qubits, so only the operator qubits are
-    reversed before reading the block.
-    """
-    anc = be.ancillas
-    qc = QuantumCircuit(anc + m)
-    for i in range(m // 2):
-        qc.swap(anc + i, anc + m - 1 - i)
-    qc.append(be.circuit, range(anc + m))
-    for i in range(m // 2):
-        qc.swap(anc + i, anc + m - 1 - i)
-    return be.alpha * Operator(qc.reverse_bits()).data[: 2**m, : 2**m]
+from .helpers import banded, circuit_matrix, encoded_matrix
 
 
-@pytest.mark.parametrize("n_terms, seed", [(2, 1), (3, 7), (4, 11)])
-def test_lcu_encodes_weighted_sum_of_unitaries(n_terms, seed):
-    m = 2
-    rng = np.random.default_rng(seed)
-    circuits = [random_circuit(m, 2, seed=seed + i) for i in range(n_terms)]
-    unitaries = [qla.block_encoding.unitary(c) for c in circuits]
-    coeffs = rng.random(n_terms)
-
-    be = qla.lcu(unitaries, coeffs)
-
-    expected = sum(c * Operator(u).data for c, u in zip(coeffs, circuits))
-    assert np.isclose(be.alpha, np.linalg.norm(coeffs, ord=1))
-    assert be.ancillas == int(np.ceil(np.log2(n_terms)))
-    assert np.allclose(lcu_matrix(be, m), expected, atol=1e-8)
+def pauli(name: str) -> qla.BlockEncoding:
+    """Wrap a one-qubit Pauli gate."""
+    circuit = QuantumCircuit(1)
+    getattr(circuit, name)(0)
+    return qla.unitary(circuit)
 
 
-def test_hadamard_test_adds_one_ancilla():
-    u = qla.block_encoding.unitary(random_circuit(2, 2, seed=3))
-    lcu = qla.lcu([u, u], np.array([0.4, 0.6]))
-    ht = qla.hadamard_test(lcu)
-    assert ht.ancillas == lcu.ancillas + 1
-    assert ht.alpha == lcu.alpha
-    assert ht.circuit.num_qubits == lcu.circuit.num_qubits + 1
+@given(
+    coefficients=st.lists(
+        st.complex_numbers(min_magnitude=1e-3, max_magnitude=10),
+        min_size=1,
+        max_size=5,
+    ),
+    seed=st.integers(0, 2**32 - 1),
+)
+def test_lcu_encodes_any_complex_combination(
+    coefficients: list[complex], seed: int
+) -> None:
+    """The encoded block is the weighted sum, for any phases and number of terms."""
+    circuits = [random_circuit(2, 2, seed=seed + i) for i in range(len(coefficients))]
+    encoding = qla.lcu([qla.unitary(c) for c in circuits], np.array(coefficients))
+
+    expected = sum(
+        c * circuit_matrix(u) for c, u in zip(coefficients, circuits, strict=True)
+    )
+    np.testing.assert_allclose(encoded_matrix(encoding), expected, atol=1e-7)
+    assert encoding.alpha == pytest.approx(np.abs(coefficients).sum())
+    assert encoding.ancillas == (len(coefficients) - 1).bit_length()
+
+
+@pytest.mark.parametrize("coefficients", [[0.5, -0.5], [0.5, 0.5j], [-1, -1j]])
+def test_lcu_respects_sign_and_phase(coefficients: list[complex]) -> None:
+    """Regression: negative and complex coefficients used to lose their phase."""
+    encoding = qla.lcu([pauli("x"), pauli("z")], np.array(coefficients))
+    c_x, c_z = coefficients
+    np.testing.assert_allclose(
+        encoded_matrix(encoding), [[c_z, c_x], [c_x, -c_z]], atol=1e-10
+    )
+
+
+def test_lcu_scales_alpha_by_the_alpha_of_its_inputs() -> None:
+    """Regression: the alpha of the inputs used to be ignored."""
+    arrs = [np.array([0.3, 0.5, 0.2]), np.array([0.1, 0.4, 0.6])]
+    encodings = [qla.banded_circulant(2, arr) for arr in arrs]
+    encoding = qla.lcu(encodings, np.array([0.4, -0.6]))
+    assert encoding.alpha == pytest.approx(4.0)
+    assert encoding.ancillas == 1 + encodings[0].ancillas
+    np.testing.assert_allclose(
+        encoded_matrix(encoding),
+        banded(0.4 * arrs[0] - 0.6 * arrs[1], 2, periodic=True),
+        atol=1e-9,
+    )
+
+
+@pytest.mark.parametrize("coefficient", [1.0, 2.5, -0.5, 1j])
+def test_lcu_accepts_a_single_term(coefficient: complex) -> None:
+    """Regression: one term used to crash in state preparation."""
+    encoding = qla.lcu([pauli("x")], np.array([coefficient]))
+    assert encoding.ancillas == 0
+    np.testing.assert_allclose(
+        encoded_matrix(encoding), [[0, coefficient], [coefficient, 0]], atol=1e-10
+    )
+
+
+def test_lcu_error_bounds_the_true_error() -> None:
+    """Errors add up weighted by |c|; here the bound is attained."""
+    alpha, error = 2.0, 0.1
+    rotated = QuantumCircuit(1, global_phase=2 * np.arcsin(error / (2 * alpha)))
+    approximate = qla.BlockEncoding(rotated, alpha, 0, error)
+    coefficients = np.array([0.5, 1.5])
+    encoding = qla.lcu([approximate, approximate], coefficients)
+    target = coefficients.sum() * alpha * np.eye(2)
+    actual = np.linalg.norm(encoded_matrix(encoding) - target, ord=2)
+    assert encoding.error == pytest.approx(coefficients.sum() * error)
+    assert actual == pytest.approx(encoding.error)
+
+
+@pytest.mark.parametrize(
+    ("coefficients", "message"),
+    [
+        (np.array([1.0]), "must match"),
+        (np.array([[1.0], [1.0]]), "1D"),
+        (np.array(["a", "b"]), "numeric"),
+        (np.array([1.0, np.nan]), "finite"),
+        (np.array([0.0, 0.0]), "cannot all be zero"),
+    ],
+)
+def test_lcu_rejects_bad_coefficients(
+    coefficients: npt.NDArray[np.float64], message: str
+) -> None:
+    """Malformed coefficient arrays are reported clearly."""
+    with pytest.raises(ValueError, match=message):
+        qla.lcu([pauli("x"), pauli("z")], coefficients)
+
+
+def test_lcu_rejects_wrong_types() -> None:
+    """Each argument must have the documented type."""
+    ones = np.ones(2)
+    x = pauli("x")
+    with pytest.raises(TypeError, match="`coefficients` must be a NumPy array"):
+        qla.lcu([x, x], [1.0, 1.0])  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="`unitaries` must be a list"):
+        qla.lcu((x, x), ones)  # type: ignore[arg-type]
+    with pytest.raises(TypeError, match="index 1 is not a BlockEncoding"):
+        qla.lcu([x, QuantumCircuit(1)], ones)
+
+
+def test_lcu_rejects_an_empty_sum() -> None:
+    """There must be something to add."""
+    with pytest.raises(ValueError, match="at least one"):
+        qla.lcu([], np.array([]))
+
+
+@pytest.mark.parametrize(
+    ("other", "message"),
+    [
+        (qla.BlockEncoding(QuantumCircuit(3), 1.0, 1, 0.0), "number of qubits"),
+        (qla.BlockEncoding(QuantumCircuit(2), 1.0, 0, 0.0), "number of ancillas"),
+        (qla.BlockEncoding(QuantumCircuit(2), 2.0, 1, 0.0), "alpha"),
+        (qla.BlockEncoding(QuantumCircuit(2), 1.0, 1, 0.1), "error"),
+    ],
+)
+def test_lcu_rejects_incompatible_encodings(
+    other: qla.BlockEncoding, message: str
+) -> None:
+    """All terms must share size, ancillas, alpha and error."""
+    reference = qla.BlockEncoding(QuantumCircuit(2), 1.0, 1, 0.0)
+    with pytest.raises(ValueError, match=f"must have the same {message}"):
+        qla.lcu([reference, other], np.ones(2))
