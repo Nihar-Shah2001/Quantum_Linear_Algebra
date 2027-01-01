@@ -3,10 +3,13 @@
 import numpy as np
 import numpy.typing as npt
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 from qiskit import QuantumCircuit
+from qiskit.circuit import AnnotatedOperation, ControlModifier
+from qiskit.circuit.library import XGate
 from qiskit.circuit.random import random_circuit
+from qiskit.exceptions import QiskitError
 
 import qla
 
@@ -28,6 +31,10 @@ def pauli(name: str) -> qla.BlockEncoding:
     ),
     seed=st.integers(0, 2**32 - 1),
 )
+# Regressions: converting terms to dense matrices lost precision on the first of these
+# and crashed on the second.
+@example(coefficients=[1j, 1 + 2**-14, 1j], seed=231)
+@example(coefficients=[1, 1], seed=200404)
 def test_lcu_encodes_any_complex_combination(
     coefficients: list[complex], seed: int
 ) -> None:
@@ -38,7 +45,7 @@ def test_lcu_encodes_any_complex_combination(
     expected = sum(
         c * circuit_matrix(u) for c, u in zip(coefficients, circuits, strict=True)
     )
-    np.testing.assert_allclose(encoded_matrix(encoding), expected, atol=1e-7)
+    np.testing.assert_allclose(encoded_matrix(encoding), expected, atol=1e-10)
     assert encoding.alpha == pytest.approx(np.abs(coefficients).sum())
     assert encoding.ancillas == (len(coefficients) - 1).bit_length()
 
@@ -142,3 +149,39 @@ def test_lcu_rejects_incompatible_encodings(
     reference = qla.BlockEncoding(QuantumCircuit(2), 1.0, 1, 0.0)
     with pytest.raises(ValueError, match=f"must have the same {message}"):
         qla.lcu([reference, other], np.ones(2))
+
+
+def test_lcu_accepts_barriers_and_annotated_gates() -> None:
+    """Terms may contain unitary operations that are not plain gates."""
+    plain, annotated = QuantumCircuit(2), QuantumCircuit(2)
+    plain.cx(0, 1)
+    annotated.barrier()
+    annotated.append(AnnotatedOperation(XGate(), ControlModifier(1)), [0, 1])
+    coefficients = np.array([0.5, -2.0])
+    encoding = qla.lcu([qla.unitary(plain), qla.unitary(annotated)], coefficients)
+    np.testing.assert_allclose(
+        encoded_matrix(encoding), -1.5 * circuit_matrix(plain), atol=1e-10
+    )
+
+
+def test_lcu_rejects_measurements() -> None:
+    """A term that is not unitary is an error."""
+    measured = QuantumCircuit(1, 1)
+    measured.measure(0, 0)
+    with pytest.raises(QiskitError):
+        qla.lcu([qla.unitary(measured)], np.ones(1))
+
+
+def test_lcu_leaves_its_inputs_unchanged() -> None:
+    """The phase of a coefficient is applied to a copy of the term."""
+    x = pauli("x")
+    qla.lcu([x, x], np.array([1j, -1]))
+    assert x == pauli("x")
+
+
+def test_lcu_scales_to_matrices_too_large_to_write_down() -> None:
+    """Regression: terms used to become dense matrices, 8192 rows each here."""
+    encoding = qla.banded_circulant(10, np.array([0.3, 0.5, 0.2]))
+    combination = qla.lcu([encoding, encoding], np.array([1.0, -0.5]))
+    assert combination.circuit.num_qubits == 14
+    assert combination.alpha == pytest.approx(6.0)
