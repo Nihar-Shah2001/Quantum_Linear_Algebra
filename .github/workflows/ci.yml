@@ -95,11 +95,29 @@ jobs:
           cd "$RUNNER_TEMP"
           venv/bin/python -c "import qla; print(qla.__version__, qla.adder_circ(2).num_qubits)"
 
+  docs:
+    name: Build the documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # to check out the code
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[docs]"
+      - run: sphinx-build -W --keep-going -b html docs docs/_build/html
+      # Check the output of every example
+      - run: sphinx-build -W --keep-going -b doctest docs docs/_build/doctest
+
   # A single check to require in the branch protection rules
   ci-passed:
     name: CI passed
     if: always()
-    needs: [lint, test, minimum-versions, package]
+    needs: [lint, test, minimum-versions, package, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
