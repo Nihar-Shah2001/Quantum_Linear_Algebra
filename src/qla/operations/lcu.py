@@ -32,6 +32,8 @@ def lcu(
         TypeError: If an argument has the wrong type.
         ValueError: If the arguments are inconsistent or the coefficients are all
             zero.
+        qiskit.exceptions.QiskitError: If a term contains an operation that is not
+            unitary, such as a measurement.
 
     Example:
         >>> import numpy as np

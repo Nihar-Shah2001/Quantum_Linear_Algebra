@@ -7,7 +7,15 @@ from qla.block_encoding import BlockEncoding
 
 
 def check_coefficients(coefficients: npt.NDArray[np.number]) -> None:
-    """Require a 1D numeric array with a non-zero, finite entry."""
+    """Require a 1D array of finite numbers that are not all zero.
+
+    Args:
+        coefficients: The argument to check.
+
+    Raises:
+        TypeError: If coefficients is not a NumPy array.
+        ValueError: If its contents or shape are not valid.
+    """
     if not isinstance(coefficients, np.ndarray):
         msg = "`coefficients` must be a NumPy array."
         raise TypeError(msg)
@@ -29,7 +37,16 @@ def check_coefficients(coefficients: npt.NDArray[np.number]) -> None:
 
 
 def check_encodings(unitaries: list[BlockEncoding], count: int) -> None:
-    """Require count block encodings that agree in size and properties."""
+    """Require a list of block encodings that agree in size and properties.
+
+    Args:
+        unitaries: The argument to check.
+        count: The required length, which must be at least 1.
+
+    Raises:
+        TypeError: If unitaries is not a list of BlockEncoding objects.
+        ValueError: If the length is wrong or the encodings do not match.
+    """
     if not isinstance(unitaries, list):
         msg = "`unitaries` must be a list."
         raise TypeError(msg)

@@ -27,6 +27,7 @@ qla builds **block encodings**: quantum circuits that contain a matrix you choos
 | Estimate an expectation value | [](guide/hadamard_test.md) |
 | Add integers on a quantum computer | [](guide/arithmetic.md) |
 
+- Prefer complete programs? See the [](examples.md).
 - Looking up a function? See the [](api.md).
 
 ```{toctree}
@@ -46,6 +47,7 @@ guide/lcu
 guide/products
 guide/hadamard_test
 guide/arithmetic
+examples
 ```
 
 ```{toctree}

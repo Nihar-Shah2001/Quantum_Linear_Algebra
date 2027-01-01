@@ -17,7 +17,7 @@ from .helpers import banded, circuit_matrix, encoded_matrix
 
 
 def pauli(name: str) -> qla.BlockEncoding:
-    """Wrap a one-qubit Pauli gate."""
+    """Return a one-qubit Pauli gate as a block encoding."""
     circuit = QuantumCircuit(1)
     getattr(circuit, name)(0)
     return qla.unitary(circuit)
