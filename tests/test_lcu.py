@@ -74,6 +74,63 @@ def test_lcu_scales_alpha_by_the_alpha_of_its_inputs() -> None:
     )
 
 
+@given(
+    terms=st.lists(
+        st.tuples(
+            st.complex_numbers(min_magnitude=1e-3, max_magnitude=10),
+            st.floats(0.1, 10),
+            st.integers(0, 2),
+            st.floats(0, 1),
+        ),
+        min_size=1,
+        max_size=4,
+    ),
+    seed=st.integers(0, 2**32 - 4),
+)
+def test_lcu_combines_terms_with_different_properties(
+    terms: list[tuple[complex, float, int, float]], seed: int
+) -> None:
+    """Every term can have its own alpha, number of ancillas and error."""
+    encodings = [
+        qla.BlockEncoding(
+            random_circuit(ancillas + 1, 2, seed=seed + i), alpha, ancillas, error
+        )
+        for i, (_, alpha, ancillas, error) in enumerate(terms)
+    ]
+    coefficients = np.array([term[0] for term in terms])
+    result = qla.lcu(encodings, coefficients)
+
+    magnitudes = np.abs(coefficients)
+    assert result.alpha == pytest.approx(magnitudes @ [term[1] for term in terms])
+    assert result.error == pytest.approx(magnitudes @ [term[3] for term in terms])
+    assert result.ancillas == (len(terms) - 1).bit_length() + max(
+        term[2] for term in terms
+    )
+    expected = sum(
+        c * encoded_matrix(encoding)
+        for c, encoding in zip(coefficients, encodings, strict=True)
+    )
+    np.testing.assert_allclose(encoded_matrix(result), expected, atol=1e-9)
+
+
+def test_lcu_shifts_a_matrix_by_a_multiple_of_the_identity() -> None:
+    """A banded matrix and the identity have different alpha and ancillas."""
+    arr = np.array([-1.0, 2.0, -1.0])
+    laplacian = qla.banded_circulant(2, arr, is_tridiag=True)
+    identity = qla.unitary(QuantumCircuit(2))
+    for encodings, coefficients in (
+        ([laplacian, identity], np.array([1.0, -0.5])),
+        ([identity, laplacian], np.array([-0.5, 1.0])),
+    ):
+        shifted = qla.lcu(encodings, coefficients)
+        assert (shifted.alpha, shifted.ancillas, shifted.error) == (4.5, 4, 0)
+        np.testing.assert_allclose(
+            encoded_matrix(shifted),
+            banded(arr, 2, periodic=False) - 0.5 * np.eye(4),
+            atol=1e-7,
+        )
+
+
 @pytest.mark.parametrize("coefficient", [1.0, 2.5, -0.5, 1j])
 def test_lcu_accepts_a_single_term(coefficient: complex) -> None:
     """Regression: one term used to crash in state preparation."""
@@ -86,14 +143,13 @@ def test_lcu_accepts_a_single_term(coefficient: complex) -> None:
 
 def test_lcu_error_bounds_the_true_error() -> None:
     """Errors add up weighted by |c|; here the bound is attained."""
-    alpha, error = 2.0, 0.1
-    rotated = QuantumCircuit(1, global_phase=2 * np.arcsin(error / (2 * alpha)))
-    approximate = qla.BlockEncoding(rotated, alpha, 0, error)
-    coefficients = np.array([0.5, 1.5])
-    encoding = qla.lcu([approximate, approximate], coefficients)
-    target = coefficients.sum() * alpha * np.eye(2)
+    # These encode 2.1 and 3.2 times the identity as 2 and 3 times the identity.
+    a = qla.BlockEncoding(QuantumCircuit(1), 2.0, 0, 0.1)
+    b = qla.BlockEncoding(QuantumCircuit(2), 3.0, 1, 0.2)
+    encoding = qla.lcu([a, b], np.array([0.5, 1.5]))
+    target = (0.5 * 2.1 + 1.5 * 3.2) * np.eye(2)
     actual = np.linalg.norm(encoded_matrix(encoding) - target, ord=2)
-    assert encoding.error == pytest.approx(coefficients.sum() * error)
+    assert encoding.error == pytest.approx(0.5 * 0.1 + 1.5 * 0.2)
     assert actual == pytest.approx(encoding.error)
 
 
@@ -133,21 +189,12 @@ def test_lcu_rejects_an_empty_sum() -> None:
         qla.lcu([], np.array([]))
 
 
-@pytest.mark.parametrize(
-    ("other", "message"),
-    [
-        (qla.BlockEncoding(QuantumCircuit(3), 1.0, 1, 0.0), "number of qubits"),
-        (qla.BlockEncoding(QuantumCircuit(2), 1.0, 0, 0.0), "number of ancillas"),
-        (qla.BlockEncoding(QuantumCircuit(2), 2.0, 1, 0.0), "alpha"),
-        (qla.BlockEncoding(QuantumCircuit(2), 1.0, 1, 0.1), "error"),
-    ],
-)
-def test_lcu_rejects_incompatible_encodings(
-    other: qla.BlockEncoding, message: str
-) -> None:
-    """All terms must share size, ancillas, alpha and error."""
-    reference = qla.BlockEncoding(QuantumCircuit(2), 1.0, 1, 0.0)
-    with pytest.raises(ValueError, match=f"must have the same {message}"):
+@pytest.mark.parametrize("ancillas", [0, 2])
+def test_lcu_rejects_matrices_of_different_sizes(ancillas: int) -> None:
+    """Circuits of equal size are not enough if the matrices differ in size."""
+    reference = qla.BlockEncoding(QuantumCircuit(3), 1.0, 1, 0.0)
+    other = qla.BlockEncoding(QuantumCircuit(3), 1.0, ancillas, 0.0)
+    with pytest.raises(ValueError, match="matrices on the same number of qubits"):
         qla.lcu([reference, other], np.ones(2))
 
 

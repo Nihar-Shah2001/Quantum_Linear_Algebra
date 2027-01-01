@@ -38,7 +38,7 @@ def test_tensor_encodes_the_kronecker_product(
 
 
 def test_tensor_builds_a_two_dimensional_laplacian() -> None:
-    """L x I + I x L can be summed by lcu, because both terms have equal properties."""
+    """L x I + I x L is a sum of two tensor products."""
     arr = np.array([-1.0, 2.0, -1.0])
     laplacian = qla.banded_circulant(2, arr, is_tridiag=True)
     identity = qla.unitary(QuantumCircuit(2))

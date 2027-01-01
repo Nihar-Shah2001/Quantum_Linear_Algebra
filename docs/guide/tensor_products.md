@@ -34,7 +34,7 @@ True
 
 ## Example: a two-dimensional Laplacian
 
-On a square grid, the discrete Laplacian is $L \otimes I + I \otimes L$, where $L$ is the one-dimensional one. The identity is an empty circuit, which needs no ancillas and has `alpha = 1`. Both terms therefore have the same properties, and [`lcu`](lcu.md) can add them:
+On a square grid, the discrete Laplacian is $L \otimes I + I \otimes L$, where $L$ is the one-dimensional one. The identity is an empty circuit, and [`lcu`](lcu.md) adds the two terms:
 
 ```{doctest}
 >>> from qiskit import QuantumCircuit

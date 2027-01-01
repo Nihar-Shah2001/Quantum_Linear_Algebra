@@ -44,7 +44,7 @@ True
 
 ## Example: the Hermitian part
 
-Many algorithms need a Hermitian matrix. An encoding and its adjoint always have the same properties, so [`lcu`](lcu.md) can add them to give $(A + A^\dagger)/2$:
+Many algorithms need a Hermitian matrix. Use [`lcu`](lcu.md) to average an encoding and its adjoint, which gives $(A + A^\dagger)/2$:
 
 ```{doctest}
 >>> hermitian = qla.lcu([a, a_dagger], np.array([0.5, 0.5]))

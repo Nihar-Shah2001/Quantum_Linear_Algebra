@@ -33,7 +33,7 @@ BlockEncoding(alpha=2.0, ancillas=2, error=0.0)
 
 ## How it works
 
-The ancillas store the index $i$ of a term, so $k$ terms need $\lceil \log_2 k \rceil$ of them. The circuit prepares them in a superposition weighted by $\sqrt{|c_i|}$, applies term $i$ when the index is $i$, and undoes the preparation. With two terms, one ancilla is enough:
+The first ancillas store the index $i$ of a term, so $k$ terms need $\lceil \log_2 k \rceil$ of them. The circuit prepares them in a superposition weighted by $\sqrt{|c_i| \alpha_i}$, where $\alpha_i$ is the `alpha` of term $i$, applies term $i$ when the index is $i$, and undoes the preparation. For two unitaries, one ancilla is enough:
 
 ```{eval-rst}
 .. plot::
@@ -51,16 +51,25 @@ The ancillas store the index $i$ of a term, so $k$ terms need $\lceil \log_2 k \
 
 Coefficients can be negative or complex. The sign or phase is applied together with the term.
 
-## Combining scaled encodings
+## Combining different encodings
 
-All the inputs must have the same number of qubits and ancillas, and the same `alpha` and `error`. If two matrices need different scales, build both with the larger one:
+The matrices must have the same size, but each encoding can have its own `alpha`, `ancillas` and `error`. For example, subtract a multiple of the identity from a tridiagonal matrix. The first term has `alpha = 4` and 3 ancillas, the second has `alpha = 1` and none:
 
 ```{doctest}
->>> small, large = np.array([0.3, 0.5, 0.2]), np.array([1.5, 2.0, 1.0])
->>> encodings = [qla.banded_circulant(2, arr, alpha=1.5) for arr in (small, large)]
->>> qla.lcu(encodings, np.array([1.0, 2.0]))
-BlockEncoding(alpha=18.0, ancillas=4, error=0.0)
+>>> laplacian = qla.banded_circulant(2, np.array([-1, 2, -1]), is_tridiag=True)
+>>> identity = qla.unitary(QuantumCircuit(2))
+>>> shifted = qla.lcu([laplacian, identity], np.array([1.0, -0.5]))
+>>> shifted
+BlockEncoding(alpha=4.5, ancillas=4, error=0.0)
+>>> unitary = Operator(shifted.circuit.reverse_bits()).data
+>>> print((shifted.alpha * unitary[:4, :4]).real.round(3) + 0.0)
+[[ 1.5 -1.   0.   0. ]
+ [-1.   1.5 -1.   0. ]
+ [ 0.  -1.   1.5 -1. ]
+ [ 0.   0.  -1.   1.5]]
 ```
+
+The result has `alpha` $= \sum_i |c_i| \alpha_i$, here $1 \cdot 4 + 0.5 \cdot 1$. Terms take turns using the same ancillas, so only the term with the most ancillas counts, plus those that store the index. Since `alpha` adds up term by term, build each encoding with the smallest scale that works for it.
 
 ## Cost
 

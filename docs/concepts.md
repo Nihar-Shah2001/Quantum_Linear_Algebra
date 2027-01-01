@@ -69,9 +69,9 @@ matrix = encoding.alpha * unitary[:dim, :dim]
 |---|---|---|---|
 | `unitary(circuit)` | $1$ | $0$ | $0$ |
 | `banded_circulant(m, arr, alpha)` | $4 \cdot$ `alpha` | $3$ | $0$ |
-| `lcu(encodings, c)`, $k$ terms | $\alpha \sum_i \lvert c_i \rvert$ | $a + \lceil \log_2 k \rceil$ | $\epsilon \sum_i \lvert c_i \rvert$ |
+| `lcu(encodings, c)`, $k$ terms | $\sum_i \lvert c_i \rvert \alpha_i$ | $\max_i a_i + \lceil \log_2 k \rceil$ | $\sum_i \lvert c_i \rvert \epsilon_i$ |
 | `mat_mul(A, B)` | $\alpha_A \alpha_B$ | $a_A + a_B$ | $\alpha_A \epsilon_B + \alpha_B \epsilon_A + \epsilon_A \epsilon_B$ |
 | `tensor(A, B)` | $\alpha_A \alpha_B$ | $a_A + a_B$ | $\alpha_A \epsilon_B + \alpha_B \epsilon_A + \epsilon_A \epsilon_B$ |
 | `adjoint(A)` | $\alpha_A$ | $a_A$ | $\epsilon_A$ |
 
-Here $\alpha$, $a$ and $\epsilon$ are the values of the inputs, which for `lcu` must all be equal. `alpha` grows with every product, so the success probability shrinks: keep products short.
+Here $\alpha$, $a$ and $\epsilon$ are the values of the inputs. `alpha` grows with every product, so the success probability shrinks: keep products short.
