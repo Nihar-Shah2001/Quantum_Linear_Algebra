@@ -43,4 +43,4 @@ Prepare $|\phi\rangle = |{+}{+}\rangle$ on the matrix qubits, which come last, t
 
 - On hardware you estimate $p_0$ from repeated measurements. The statistical error of the result is at most $\alpha / \sqrt{\text{shots}}$ (one standard deviation), so a small `alpha` helps here too.
 - Only the real part is measured.
-- The returned object carries the input's `alpha` and `error` so that you can rescale the result. Its circuit is not itself a block encoding of $A$, so do not pass it to `lcu` or `mat_mul`.
+- The returned object carries the input's `alpha` and `error` so that you can rescale the result. Its circuit is not itself a block encoding of $A$, so do not pass it to the other operations.

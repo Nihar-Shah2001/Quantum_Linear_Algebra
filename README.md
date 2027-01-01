@@ -12,7 +12,8 @@ Quantum Linear Algebra (qla) is a Python library for constructing and manipulati
 
 - **Block Encoding Construction**: Easily create block encodings for various matrix structures, including tridiagonal and banded circulant matrices.
 - **Linear Combination of Unitaries (LCU)**: Compose new block encodings as linear combinations of existing ones.
-- **Matrix products**: Multiply two block-encoded matrices.
+- **Matrix products**: Multiply two block-encoded matrices, or take their tensor product.
+- **Adjoints**: Encode the conjugate transpose of a block-encoded matrix.
 - **Quantum arithmetic**: Ripple-carry adder and modular adder circuits.
 - **Qiskit Integration**: All circuits are built using Qiskit and can be visualized, simulated, or run on real quantum hardware.
 - **Educational Focus**: Clear API and documentation, suitable for learning and teaching quantum linear algebra concepts.
@@ -28,7 +29,7 @@ U = [ A/α  * ]
     [  *   * ]
 ```
 
-Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns come from ancilla qubits. Every function that builds or combines encodings returns a `BlockEncoding` object carrying its `circuit`, `alpha`, `ancillas` and `error`, so encodings can be combined (summed with LCU, multiplied with `mat_mul`) while the normalisation and ancilla count are tracked automatically.
+Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns come from ancilla qubits. Every function that builds or combines encodings returns a `BlockEncoding` object carrying its `circuit`, `alpha`, `ancillas` and `error`, so encodings can be combined (summed with LCU, multiplied with `mat_mul` or `tensor`) while the normalisation and ancilla count are tracked automatically.
 
 ## API
 
@@ -38,6 +39,8 @@ Here α ≥ ‖A‖ is the normalisation factor, and the extra rows and columns 
 | `qla.block_encoding.banded_circulant(m, [β, a, γ], is_tridiag, alpha)` | 2ᵐ × 2ᵐ matrix with sub-, main- and super-diagonals β, a, γ. Periodic (circulant) by default, or tridiagonal with `is_tridiag=True`. Follows Camps et al. (2024). | 4·alpha | 3 |
 | `qla.lcu(encodings, coefficients)` | Σᵢ cᵢ Aᵢ by PREPARE–SELECT–PREPARE†, for k encodings that share the same α and ancilla count, and any real or complex cᵢ | α·‖c‖₁ | ⌈log₂ k⌉ + those of one input |
 | `qla.mat_mul(A, B)` | A·B from block encodings of A and B | α_A·α_B | sum of both |
+| `qla.tensor(A, B)` | A ⊗ B from block encodings of A and B, which can differ in size | α_A·α_B | sum of both |
+| `qla.adjoint(A)` | A† from a block encoding of A | unchanged | unchanged |
 | `qla.hadamard_test(encoding)` | Hadamard-test circuit for estimating ⟨ψ\|U\|ψ⟩ | unchanged | +1 |
 | `qla.adder_circ(n)` | \|a⟩\|b⟩ → \|a⟩\|a+b⟩ on n-bit inputs (Vedral, Barenco & Ekert 1996) | – | – |
 | `qla.adder_mod_circ(N)` | \|a⟩\|b⟩ → \|a⟩\|(a+b) mod N⟩ for 0 ≤ a, b < N | – | – |
@@ -64,6 +67,8 @@ The scripts in `examples/` are worked examples. Each one builds a circuit, saves
 | `examples/block_encoding.py` | `banded_circulant`, with the matrix read back from the circuit |
 | `examples/lcu.py` | LCU of random unitaries with complex coefficients, plus the Hadamard test |
 | `examples/mat_mul.py` | Product of two tridiagonal block encodings, compared with A·B |
+| `examples/tensor.py` | 2D Laplacian as a sum of tensor products |
+| `examples/adjoint.py` | Normal matrix A†A of a tridiagonal block encoding |
 | `examples/adder.py`, `examples/modular_adder.py` | Adder and modular adder on random inputs, simulated with Aer |
 
 ## Installation
@@ -97,7 +102,7 @@ python examples/mat_mul.py
 ```
 src/qla/
 ├── block_encoding/   BlockEncoding class, unitary, banded_circulant
-├── operations/       lcu, mat_mul, hadamard_test
+├── operations/       lcu, mat_mul, tensor, adjoint, hadamard_test
 └── arithmetic/       adder_circ, adder_mod_circ
 examples/             runnable scripts
 tests/                pytest suite
