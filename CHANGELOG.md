@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
+New operations on block encodings, and a more flexible `lcu`.
+
 ### Fixed
 
 - `mat_mul` reported an `error` that was too small when both inputs had one, because it left out the product of the two errors.
@@ -47,5 +51,6 @@ First version that can be installed as a package. It is called `qlinalg` on PyPI
 - Type annotations for the whole package, with a `py.typed` marker.
 - Validation of the arguments of `lcu`, `mat_mul`, `hadamard_test` and `BlockEncoding`.
 
-[Unreleased]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/releases/tag/v0.1.0

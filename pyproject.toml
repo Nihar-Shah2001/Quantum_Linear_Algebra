@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 # "qla" is taken on PyPI by the similar name "qia"; the import name is still qla
 name = "qlinalg"
-version = "0.1.0"
+version = "0.2.0"
 description = "Block encodings and quantum linear algebra primitives built on Qiskit"
 readme = "README.md"
 requires-python = ">=3.10"
