@@ -18,6 +18,7 @@ First version that can be installed as a package.
 
 ### Changed
 
+- The license is now MIT. It was a custom license that did not allow commercial use.
 - The code moved to `src/qla`. `lcu`, `mat_mul` and `hadamard_test` are in `qla.operations`; `from qla.lcu import lcu` becomes `from qla import lcu`.
 - `BlockEncoding` is immutable and is created with all its fields: `BlockEncoding(circuit, alpha, ancillas, error)`. Use the functions `qla.unitary` and `qla.banded_circulant` instead of the methods of the same names.
 - `is_tridiag` must be passed to `banded_circulant` by keyword.

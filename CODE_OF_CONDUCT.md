@@ -6,4 +6,4 @@ In short: be respectful, accept constructive criticism, and do not harass anyone
 
 ## Reporting
 
-Report unacceptable behaviour to the maintainer at the email address in [LICENSE](LICENSE). Reports are handled in confidence, and the maintainer may edit or remove contributions, or ban contributors, that break these rules.
+Report unacceptable behaviour to the maintainer through the [private reporting form](https://github.com/Nihar-Shah2001/Quantum_Linear_Algebra/security/advisories/new). Reports are handled in confidence, and the maintainer may edit or remove contributions, or ban contributors, that break these rules.

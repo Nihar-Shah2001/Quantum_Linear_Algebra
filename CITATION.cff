@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: If you use this software, please cite it using this metadata.
 title: "Quantum Linear Algebra (qla)"
 type: software
+license: MIT
 authors:
   - family-names: Shah
     given-names: Nihar
